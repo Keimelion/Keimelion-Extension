@@ -1,0 +1,132 @@
+import {
+  ApiError,
+  ClientErrorCode,
+  createAuthClient,
+  createHttpClient,
+} from '@keimelion/sdk/client'
+import type { AuthClient } from '@keimelion/sdk/client'
+import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
+import type { LoginRequestInput } from '@keimelion/sdk/schemas'
+import { env } from '@/src/config/env'
+import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
+import type { StoredSession } from './auth-store'
+import { SessionStatuses } from './session-state'
+import type { LoginResult, SessionState } from './session-state'
+
+// Background only: refresh tokens are single-use, so a single context may renew the session.
+
+const AUTH_TIMEOUT_MS = 10_000
+
+const publicAuthClient = createAuthClientWithToken(null)
+
+let renewalInFlight: Promise<boolean> | null = null
+
+export async function getSessionState(): Promise<SessionState> {
+  const session = await readSession()
+  if (session === null) return { status: SessionStatuses.SIGNED_OUT }
+  if ((await readAccessToken()) !== null) return buildSignedInState(session)
+  try {
+    await renewSession()
+  } catch (error: unknown) {
+    if (hasErrorCode(error, ErrorCode.EMAIL_NOT_VERIFIED)) {
+      return { status: SessionStatuses.EMAIL_NOT_VERIFIED, user: session.user }
+    }
+    return { status: SessionStatuses.UNREACHABLE }
+  }
+  const renewedSession = await readSession()
+  if (renewedSession === null) return { status: SessionStatuses.SIGNED_OUT }
+  return buildSignedInState(renewedSession)
+}
+
+export async function login(input: LoginRequestInput): Promise<LoginResult> {
+  try {
+    const { user, ...tokens } = await publicAuthClient.login(input)
+    await saveSession(tokens, user)
+    return { isSuccess: true, state: await getSessionState() }
+  } catch (error: unknown) {
+    if (!(error instanceof ApiError)) throw error
+    return { isSuccess: false, errorCode: error.code }
+  }
+}
+
+// Signs out locally first, so it also works offline; the server-side revocation is best effort.
+export async function logout(): Promise<SessionState> {
+  const [session, accessToken] = await Promise.all([readSession(), readAccessToken()])
+  await clearSession()
+  if (session !== null && accessToken !== null) {
+    await revokeTokens(accessToken, session.refreshToken)
+  }
+  return { status: SessionStatuses.SIGNED_OUT }
+}
+
+// Resolves whether the session is usable again. Throws, keeping the session, when the API refuses
+// it only for now; a definitive refusal clears it and resolves false.
+export function renewSession(): Promise<boolean> {
+  renewalInFlight ??= executeRenewal().finally(() => {
+    renewalInFlight = null
+  })
+  return renewalInFlight
+}
+
+async function executeRenewal(): Promise<boolean> {
+  const session = await readSession()
+  if (session === null) return false
+  const { refreshToken, user } = session
+  try {
+    const tokens = await publicAuthClient.refresh({ refreshToken })
+    if (await isSessionReplaced(refreshToken)) return await hasAccessToken()
+    await saveSession(tokens, user)
+    return true
+  } catch (error: unknown) {
+    if (await isSessionReplaced(refreshToken)) return hasAccessToken()
+    if (hasErrorCode(error, ErrorCode.EMAIL_NOT_VERIFIED) || isTransientFailure(error)) throw error
+    await clearSession()
+    return false
+  }
+}
+
+// A logout or a login that happened during the refresh wins over its outcome.
+async function isSessionReplaced(attemptedRefreshToken: string): Promise<boolean> {
+  return (await readSession())?.refreshToken !== attemptedRefreshToken
+}
+
+async function hasAccessToken(): Promise<boolean> {
+  return (await readAccessToken()) !== null
+}
+
+async function revokeTokens(accessToken: string, refreshToken: string): Promise<void> {
+  try {
+    await createAuthClientWithToken(accessToken).logout({ refreshToken })
+  } catch (error: unknown) {
+    console.warn('Session revocation failed', error instanceof ApiError ? error.code : error)
+  }
+}
+
+function createAuthClientWithToken(accessToken: string | null): AuthClient {
+  return createAuthClient(
+    createHttpClient({
+      baseUrl: env.WXT_API_URL,
+      timeoutMs: AUTH_TIMEOUT_MS,
+      getToken: () => accessToken,
+    }),
+  )
+}
+
+function buildSignedInState(session: StoredSession): SessionState {
+  return { status: SessionStatuses.SIGNED_IN, user: session.user }
+}
+
+function hasErrorCode(error: unknown, code: ErrorCode): boolean {
+  return error instanceof ApiError && error.code === code
+}
+
+function isTransientFailure(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return true
+  return (
+    // Not from the API: a captive portal or a proxy answered, whatever the status
+    error.code === ClientErrorCode.INVALID_RESPONSE ||
+    error.status < HttpStatus.BAD_REQUEST ||
+    error.status === HttpStatus.TOO_MANY_REQUESTS ||
+    error.status >= HttpStatus.INTERNAL_SERVER_ERROR
+  )
+}
