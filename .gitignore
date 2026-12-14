@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# WXT: build output, generated types, local browser profile config
+.output/
+.wxt/
+web-ext.config.ts
+
+# coverage, playwright
+coverage/
+playwright-report/
+test-results/
+
+# Local @keimelion/sdk linking (npx yalc link @keimelion/sdk)
+.yalc/
+yalc.lock
+
+# env (.env.example and .env.production only hold public values and are committed)
+.env
+.env.local
+.env.*.local
+
+# misc
+npm-debug.log*
+.DS_Store
+*.pem
+*.tsbuildinfo
+
+# local design exports and scratch files
+temp/
+
+# IDE
+.idea/
+.vscode/
