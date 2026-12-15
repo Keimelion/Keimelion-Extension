@@ -1,15 +1,21 @@
-import { LockIcon } from '@/components/icons'
+import { useState } from 'react'
+import type { RegisterRequestInput } from '@keimelion/sdk/schemas'
+import { LockIcon, MailIcon } from '@/components/icons'
 import { PopupAlert } from '@/components/popup/popup-alert'
 import { PopupBody, PopupFooter, PopupShell } from '@/components/popup/popup-shell'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SessionStatuses } from '@/auth/session-state'
+import type { AuthFailure } from '@/auth/session-state'
 import type { SessionUser } from '@/auth/auth-store'
 import { useSession } from '@/auth/use-session'
 import type { Session } from '@/auth/use-session'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { LoginForm } from './login-form'
+import { SignupForm } from './signup-form'
 
 export function App(): React.JSX.Element {
   const session = useSession()
@@ -53,15 +59,35 @@ interface PopupContentProps {
 
 function PopupContent({ session }: PopupContentProps): React.JSX.Element {
   const t = useTranslate()
-  const { state, login, logout, retry } = session
+  const { state, login, register, logout, retry } = session
+  // Set while a signup is sent, so the signed-in screen tells to check the inbox
+  const [signedUpEmail, setSignedUpEmail] = useState<string | null>(null)
+
+  async function signUp(input: RegisterRequestInput): Promise<AuthFailure | null> {
+    setSignedUpEmail(input.email)
+    const failure = await register(input)
+    if (failure !== null) setSignedUpEmail(null)
+    return failure
+  }
+
+  async function logOut(): Promise<void> {
+    setSignedUpEmail(null)
+    await logout()
+  }
+
   if (state === null) return <LoadingBody />
 
   switch (state.status) {
     case SessionStatuses.SIGNED_OUT:
-      return <LoginForm onLogin={login} />
+      return <AuthScreens onLogin={login} onRegister={signUp} />
     case SessionStatuses.SIGNED_IN:
       return (
         <>
+          {signedUpEmail === null ? null : (
+            <div className="px-4 pt-4">
+              <CheckInboxNotice email={signedUpEmail} />
+            </div>
+          )}
           <PopupBody className="items-center py-6 text-center">
             <h1 className="text-title">
               {t('popup.signed_in_as', { name: displayName(state.user) })}
@@ -69,7 +95,7 @@ function PopupContent({ session }: PopupContentProps): React.JSX.Element {
             <p className="text-small text-muted-foreground">{t('popup.signed_in_hint')}</p>
           </PopupBody>
           <PopupFooter>
-            <LogoutButton onLogout={logout} />
+            <LogoutButton onLogout={logOut} />
           </PopupFooter>
         </>
       )
@@ -83,7 +109,7 @@ function PopupContent({ session }: PopupContentProps): React.JSX.Element {
           </PopupBody>
           <PopupFooter>
             <RetryButton onRetry={retry} />
-            <LogoutButton onLogout={logout} />
+            <LogoutButton onLogout={logOut} />
           </PopupFooter>
         </>
       )
@@ -95,11 +121,75 @@ function PopupContent({ session }: PopupContentProps): React.JSX.Element {
           </PopupBody>
           <PopupFooter>
             <RetryButton onRetry={retry} />
-            <LogoutButton onLogout={logout} />
+            <LogoutButton onLogout={logOut} />
           </PopupFooter>
         </>
       )
   }
+}
+
+const AuthScreenKinds = {
+  LOGIN: 'login',
+  SIGNUP: 'signup',
+} as const
+
+type AuthScreenKind = (typeof AuthScreenKinds)[keyof typeof AuthScreenKinds]
+
+interface AuthScreensProps {
+  onLogin: (input: { email: string; password: string }) => Promise<string | null>
+  onRegister: (input: RegisterRequestInput) => Promise<AuthFailure | null>
+}
+
+function AuthScreens({ onLogin, onRegister }: AuthScreensProps): React.JSX.Element {
+  const [screen, setScreen] = useState<AuthScreenKind>(AuthScreenKinds.LOGIN)
+  const [loginEmail, setLoginEmail] = useState('')
+
+  if (screen === AuthScreenKinds.SIGNUP) {
+    return (
+      <SignupForm
+        onRegister={onRegister}
+        onShowLogin={(email) => {
+          setLoginEmail(email)
+          setScreen(AuthScreenKinds.LOGIN)
+        }}
+      />
+    )
+  }
+  return (
+    <LoginForm
+      // A new email remounts the form, whose fields are uncontrolled
+      key={loginEmail}
+      onLogin={onLogin}
+      onShowSignup={() => {
+        setScreen(AuthScreenKinds.SIGNUP)
+      }}
+      defaultEmail={loginEmail}
+    />
+  )
+}
+
+interface CheckInboxNoticeProps {
+  email: string
+}
+
+function CheckInboxNotice({ email }: CheckInboxNoticeProps): React.JSX.Element {
+  const t = useTranslate()
+  const translateRich = useTranslateRich()
+  return (
+    <Callout
+      tone={CalloutTones.INFO}
+      title={t('popup.check_inbox_title')}
+      kicker={null}
+      icon={MailIcon}
+      action={null}
+      onDismiss={null}
+    >
+      {translateRich('popup.check_inbox', {
+        email,
+        strong: (chunks) => <strong className="break-all">{chunks}</strong>,
+      })}
+    </Callout>
+  )
 }
 
 function LoadingBody(): React.JSX.Element {

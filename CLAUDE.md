@@ -43,8 +43,9 @@ public/_locales/      # en and fr messages
   synchronously in `defineBackground`.
 - **User-facing strings** go through `useTranslate()` (or `translate()` outside React), in both `en`
   and `fr`. Ids follow the web app (`login.forgot_password`), stored with `__` for each `.` in
-  `public/_locales/*/messages.json`; values are `{name}` placeholders. French must read as written
-  by a native speaker.
+  `public/_locales/*/messages.json`; values are `{name}` placeholders. Text with links or emphasis
+  uses `<tag>…</tag>` and `useTranslateRich()`, as in the web app. French must read as written by
+  a native speaker.
 - **Permissions**: adding one triggers a warning for every installed user. Ask before adding any.
 - **Imports**: WXT auto-imports are off. `@/` is `src/` (`@/auth/session`), as in Keimelion-Web.
 

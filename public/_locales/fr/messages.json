@@ -41,6 +41,12 @@
   "popup__logout": {
     "message": "Se déconnecter"
   },
+  "popup__check_inbox_title": {
+    "message": "Consultez votre boîte mail"
+  },
+  "popup__check_inbox": {
+    "message": "Nous avons envoyé un lien de confirmation à <strong>{email}</strong>. Ouvrez-le pour activer votre compte."
+  },
   "login__kicker": {
     "message": "un clic, et c'est dans la liste"
   },
@@ -85,6 +91,51 @@
   },
   "login__too_many_attempts": {
     "message": "Trop de tentatives. Patientez quelques minutes, puis réessayez."
+  },
+  "signup__kicker": {
+    "message": "c'est parti !"
+  },
+  "signup__title": {
+    "message": "Créez votre compte"
+  },
+  "signup__username_label": {
+    "message": "Nom d'utilisateur"
+  },
+  "signup__username_optional": {
+    "message": "facultatif"
+  },
+  "signup__username_invalid": {
+    "message": "Lettres, chiffres, - et _ uniquement, sans espace."
+  },
+  "signup__username_too_long": {
+    "message": "{max} caractères maximum."
+  },
+  "signup__password_hint": {
+    "message": "Au moins {min} caractères. Une petite phrase, c'est parfait."
+  },
+  "signup__password_too_short": {
+    "message": "Au moins {min} caractères. Encore un petit effort."
+  },
+  "signup__password_too_long": {
+    "message": "{max} caractères maximum. Essayez plus court."
+  },
+  "signup__terms": {
+    "message": "Vous acceptez nos <terms>CGU</terms> et notre <privacy>politique de confidentialité</privacy>."
+  },
+  "signup__submit": {
+    "message": "Créer mon compte"
+  },
+  "signup__have_account": {
+    "message": "Déjà un compte ?"
+  },
+  "signup__log_in": {
+    "message": "Se connecter"
+  },
+  "signup__email_taken": {
+    "message": "Un compte existe déjà avec cette adresse."
+  },
+  "signup__log_in_instead": {
+    "message": "Se connecter plutôt"
   },
   "error__unreachable": {
     "message": "Impossible de joindre Keimêlion pour le moment. Vérifiez votre connexion et réessayez."

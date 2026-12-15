@@ -6,12 +6,12 @@ import {
 } from '@keimelion/sdk/client'
 import type { AuthClient } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
-import type { LoginRequestInput } from '@keimelion/sdk/schemas'
+import type { LoginRequestInput, RegisterRequestInput } from '@keimelion/sdk/schemas'
 import { env } from '@/config/env'
 import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
 import type { StoredSession } from './auth-store'
 import { SessionStatuses } from './session-state'
-import type { LoginResult, SessionState } from './session-state'
+import type { AuthResult, SessionState } from './session-state'
 
 // Background only: refresh tokens are single-use, so a single context may renew the session.
 
@@ -38,14 +38,27 @@ export async function getSessionState(): Promise<SessionState> {
   return buildSignedInState(renewedSession)
 }
 
-export async function login(input: LoginRequestInput): Promise<LoginResult> {
+export function login(input: LoginRequestInput): Promise<AuthResult> {
+  return openSession(() => publicAuthClient.login(input))
+}
+
+// The API answers a signup with a session, as a login: the new user is signed in at once.
+export function register(input: RegisterRequestInput): Promise<AuthResult> {
+  return openSession(() => publicAuthClient.register(input))
+}
+
+async function openSession(request: () => ReturnType<AuthClient['login']>): Promise<AuthResult> {
   try {
-    const { user, ...tokens } = await publicAuthClient.login(input)
+    const { user, ...tokens } = await request()
     await saveSession(tokens, user)
     return { isSuccess: true, state: await getSessionState() }
   } catch (error: unknown) {
     if (!(error instanceof ApiError)) throw error
-    return { isSuccess: false, errorCode: error.code }
+    return {
+      isSuccess: false,
+      errorCode: error.code,
+      rejectedFields: error.issues.map((issue) => issue.path),
+    }
   }
 }
 

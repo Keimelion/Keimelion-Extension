@@ -1,7 +1,7 @@
-import { getSessionState, login, logout } from './session'
+import { getSessionState, login, logout, register } from './session'
 import { SessionMessageTypes, sessionMessageSchema } from './session-messages'
 import type { SessionMessage } from './session-messages'
-import type { LoginResult, SessionState } from './session-state'
+import type { AuthResult, SessionState } from './session-state'
 
 type SendResponse = (response?: unknown) => void
 
@@ -26,12 +26,14 @@ async function reply(message: SessionMessage, sendResponse: SendResponse): Promi
   }
 }
 
-function dispatch(message: SessionMessage): Promise<SessionState | LoginResult> {
+function dispatch(message: SessionMessage): Promise<SessionState | AuthResult> {
   switch (message.type) {
     case SessionMessageTypes.GET_STATE:
       return getSessionState()
     case SessionMessageTypes.LOGIN:
       return login(message.input)
+    case SessionMessageTypes.REGISTER:
+      return register(message.input)
     case SessionMessageTypes.LOGOUT:
       return logout()
   }

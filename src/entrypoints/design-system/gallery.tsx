@@ -20,6 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import { LoginForm } from '../popup/login-form'
+import { SignupForm } from '../popup/signup-form'
 
 // Developer reference, not shipped: texts stay in English and out of the locale files.
 const THEMES = [
@@ -65,11 +66,27 @@ function ThemePanel(): React.JSX.Element {
   return (
     <>
       <Section title="Popup">
-        <div className="w-fit shadow-float">
-          <PopupShell headerAction={<InitialAvatar />}>
-            <LoginForm onLogin={() => Promise.resolve('UNAUTHORIZED')} />
-          </PopupShell>
-        </div>
+        <Row>
+          <div className="w-fit shadow-float">
+            <PopupShell headerAction={<InitialAvatar />}>
+              <LoginForm
+                onLogin={() => Promise.resolve('UNAUTHORIZED')}
+                onShowSignup={doNothing}
+                defaultEmail=""
+              />
+            </PopupShell>
+          </div>
+          <div className="w-fit shadow-float">
+            <PopupShell headerAction={null}>
+              <SignupForm
+                onRegister={() =>
+                  Promise.resolve({ isSuccess: false, errorCode: 'CONFLICT', rejectedFields: [] })
+                }
+                onShowLogin={doNothing}
+              />
+            </PopupShell>
+          </div>
+        </Row>
       </Section>
       <Section title="Text">
         <p className="font-hand text-[22px] leading-[22px] font-semibold text-hand">
@@ -245,4 +262,8 @@ function SwitchAndStepper(): React.JSX.Element {
       <Stepper value={quantity} min={1} max={9} label="Quantité" onValueChange={setQuantity} />
     </Row>
   )
+}
+
+function doNothing(): void {
+  // The gallery's forms stay on their screen
 }
