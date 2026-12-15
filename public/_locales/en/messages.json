@@ -1,0 +1,69 @@
+{
+  "extension_name": {
+    "message": "Keimêlion"
+  },
+  "extension_description": {
+    "message": "Add any product you find online to your Keimêlion wishlists."
+  },
+  "popup_loading": {
+    "message": "Loading…"
+  },
+  "popup_signed_in_as": {
+    "message": "Signed in as $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_email_not_verified": {
+    "message": "Verify your email address ($EMAIL$) to keep using Keimêlion, then try again.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_retry": {
+    "message": "Try again"
+  },
+  "popup_logout": {
+    "message": "Log out"
+  },
+  "login_title": {
+    "message": "Log in"
+  },
+  "login_email_label": {
+    "message": "Email"
+  },
+  "login_email_invalid": {
+    "message": "Enter a valid email address."
+  },
+  "login_password_label": {
+    "message": "Password"
+  },
+  "login_password_required": {
+    "message": "Enter your password."
+  },
+  "login_submit": {
+    "message": "Log in"
+  },
+  "login_wrong_credentials": {
+    "message": "Wrong email or password."
+  },
+  "login_email_not_verified": {
+    "message": "Verify your email address first: open the link we sent you, then log in."
+  },
+  "login_account_banned": {
+    "message": "This account has been suspended."
+  },
+  "login_too_many_attempts": {
+    "message": "Too many attempts. Wait a few minutes, then try again."
+  },
+  "error_unreachable": {
+    "message": "We can't reach Keimêlion right now. Check your connection and try again."
+  },
+  "error_unexpected": {
+    "message": "Something went wrong on our side. Please try again."
+  }
+}
