@@ -253,6 +253,9 @@ function describeSignupFailure(
   failure: AuthFailure,
 ): SignupFormErrors {
   if (failure.errorCode === ErrorCode.CONFLICT) return { ...NO_ERRORS, isEmailTaken: true }
+  if (failure.errorCode === ErrorCode.USERNAME_TAKEN) {
+    return { ...NO_ERRORS, username: t('signup.username_taken') }
+  }
   const rejected = SIGNUP_FIELDS.filter((field) => failure.rejectedFields.includes(field)).map(
     (field) => ({ field, isTooLong: values.password.length > MAX_PASSWORD_LENGTH }),
   )

@@ -110,6 +110,9 @@
   "signup__username_too_long": {
     "message": "{max} caractères maximum."
   },
+  "signup__username_taken": {
+    "message": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre."
+  },
   "signup__password_hint": {
     "message": "Au moins {min} caractères. Une petite phrase, c'est parfait."
   },

@@ -213,6 +213,22 @@ describe('App', () => {
       )
     })
 
+    it('shows a username taken by another account under the field', async () => {
+      vi.mocked(requestRegister).mockResolvedValue({
+        isSuccess: false,
+        errorCode: ErrorCode.USERNAME_TAKEN,
+        rejectedFields: [],
+      })
+      await openSignup()
+
+      await submitSignup('jane@example.com', 'a long secret')
+
+      expect(screen.getByLabelText('Username', { exact: false })).toHaveAccessibleDescription(
+        'This username is already taken. Try another one.',
+      )
+      expect(requestRegister).toHaveBeenCalledOnce()
+    })
+
     it('explains a signup that could not be sent', async () => {
       vi.mocked(requestRegister).mockResolvedValue({
         isSuccess: false,
