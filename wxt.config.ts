@@ -10,6 +10,8 @@ function buildApiHostPermission(apiUrl: string | undefined): string {
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   imports: false,
+  // WXT's default (3000) is the API's port in dev.
+  dev: { server: { port: 3100 } },
   manifest: () => ({
     name: '__MSG_extension_name__',
     description: '__MSG_extension_description__',

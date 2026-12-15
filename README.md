@@ -19,7 +19,8 @@ npm run dev
 ```
 
 Then open `chrome://extensions`, enable _Developer mode_, click _Load unpacked_ and pick
-`.output/chrome-mv3-dev`. The extension reloads when the code changes.
+`.output/chrome-mv3-dev`. The extension reloads when the code changes (WXT dev server on port
+3100, so it stays clear of the API).
 
 | Script              | Role                                                |
 | ------------------- | --------------------------------------------------- |
