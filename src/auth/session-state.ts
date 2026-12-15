@@ -15,10 +15,13 @@ export type SessionState =
   | { status: typeof SessionStatuses.EMAIL_NOT_VERIFIED; user: SessionUser }
   | { status: typeof SessionStatuses.UNREACHABLE }
 
-export type LoginResult = { isSuccess: true; state: SessionState } | LoginFailure
+// The reply to a login or a signup.
+export type AuthResult = { isSuccess: true; state: SessionState } | AuthFailure
 
-// An `ErrorCode` of the API or a `ClientErrorCode` of the SDK client.
-export interface LoginFailure {
+export interface AuthFailure {
   isSuccess: false
+  // An `ErrorCode` of the API or a `ClientErrorCode` of the SDK client.
   errorCode: string
+  // Request fields the API rejected, from its validation issues
+  rejectedFields: string[]
 }

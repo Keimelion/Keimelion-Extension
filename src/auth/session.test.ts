@@ -3,7 +3,7 @@ import { browser } from 'wxt/browser'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import { SESSION_USER, USER_FIXTURE, errorResponse, jsonResponse, mockFetch } from '@/test/api-mock'
 import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
-import { getSessionState, login, logout, renewSession } from './session'
+import { getSessionState, login, logout, register, renewSession } from './session'
 import { SessionStatuses } from './session-state'
 
 const TOKENS = { accessToken: 'access-1', refreshToken: 'refresh-1' }
@@ -39,8 +39,52 @@ describe('login', () => {
     expect(await login(CREDENTIALS)).toEqual({
       isSuccess: false,
       errorCode: ErrorCode.UNAUTHORIZED,
+      rejectedFields: [],
     })
     expect(await readSession()).toBeNull()
+  })
+})
+
+describe('register', () => {
+  const SIGNUP = { email: 'jane@example.com', password: 'a long secret', username: 'jane' }
+
+  it('creates the account, stores its session and signs in', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ ...TOKENS, user: USER_FIXTURE }, HttpStatus.CREATED),
+    )
+
+    expect(await register(SIGNUP)).toEqual({ isSuccess: true, state: SIGNED_IN })
+    const [url, init] = fetchMock.mock.calls[0] ?? []
+    expect(url).toBe('https://api.test/v1/auth/register')
+    expect(JSON.parse(init?.body as string)).toMatchObject(SIGNUP)
+    expect(await readAccessToken()).toBe('access-1')
+    expect((await readSession())?.refreshToken).toBe('refresh-1')
+  })
+
+  it('returns the API error code and stores nothing when the email is taken', async () => {
+    fetchMock.mockResolvedValueOnce(errorResponse(ErrorCode.CONFLICT, HttpStatus.CONFLICT))
+
+    expect(await register(SIGNUP)).toEqual({
+      isSuccess: false,
+      errorCode: ErrorCode.CONFLICT,
+      rejectedFields: [],
+    })
+    expect(await readSession()).toBeNull()
+  })
+
+  it('returns the fields the API rejected', async () => {
+    const issue = { path: 'username', message: 'invalid', code: 'invalid_format' }
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(
+        { code: ErrorCode.UNPROCESSABLE_ENTITY, message: 'invalid', metadata: { issues: [issue] } },
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      ),
+    )
+
+    expect(await register(SIGNUP)).toMatchObject({
+      isSuccess: false,
+      rejectedFields: ['username'],
+    })
   })
 })
 

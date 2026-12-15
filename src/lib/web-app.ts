@@ -2,8 +2,9 @@ import { env } from '@/config/env'
 
 // Pages of Keimelion-Web the popup links to (its src/lib/app-paths.ts).
 export const WebAppPaths = {
-  SIGNUP: '/auth/signup',
   FORGOT_PASSWORD: '/auth/forgot-password',
+  TERMS_OF_USE: '/legal#terms',
+  PRIVACY: '/legal#privacy',
 } as const
 
 export type WebAppPath = (typeof WebAppPaths)[keyof typeof WebAppPaths]

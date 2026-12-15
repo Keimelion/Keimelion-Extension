@@ -1,27 +1,26 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import { loginRequestSchema } from '@keimelion/sdk/schemas'
 import type { LoginRequestInput } from '@keimelion/sdk/schemas'
-import {
-  COMPACT_FIELD_CLASS_NAME,
-  COMPACT_LABEL_CLASS_NAME,
-  FIELD_ERROR_CLASS_NAME,
-} from '@/components/popup/field-sizes'
 import { GiftTile } from '@/components/popup/gift-tile'
 import { PopupAlert } from '@/components/popup/popup-alert'
+import { PopupField } from '@/components/popup/popup-field'
 import { PopupBody, PopupFooter } from '@/components/popup/popup-shell'
 import { WebAppLink } from '@/components/popup/web-app-link'
 import { PasswordInput } from '@/components/shared/password-input'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { WebAppPaths } from '@/lib/web-app'
+import { SwitchScreenButton } from './switch-screen-button'
 
 interface LoginFormProps {
   onLogin: (input: LoginRequestInput) => Promise<string | null>
+  onShowSignup: () => void
+  // Filled in when the user comes from a signup refused because the email is taken
+  defaultEmail: string
 }
 
 interface LoginFormErrors {
@@ -32,7 +31,11 @@ interface LoginFormErrors {
 
 const NO_ERRORS: LoginFormErrors = { email: null, password: null, form: null }
 
-export function LoginForm({ onLogin }: LoginFormProps): React.JSX.Element {
+export function LoginForm({
+  onLogin,
+  onShowSignup,
+  defaultEmail,
+}: LoginFormProps): React.JSX.Element {
   const t = useTranslate()
   const [errors, setErrors] = useState(NO_ERRORS)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -72,15 +75,32 @@ export function LoginForm({ onLogin }: LoginFormProps): React.JSX.Element {
           )}
         </div>
         {errors.form === null ? null : <PopupAlert>{t(errors.form)}</PopupAlert>}
-        <LoginField
-          name="email"
+        <PopupField
           label={t('login.email_label')}
+          hint={null}
           error={errors.email === null ? null : t(errors.email)}
+          renderInput={(inputProps) => (
+            <Input
+              {...inputProps}
+              name="email"
+              type="email"
+              autoComplete="username"
+              defaultValue={defaultEmail}
+            />
+          )}
         />
-        <LoginField
-          name="password"
+        <PopupField
           label={t('login.password_label')}
+          hint={null}
           error={errors.password === null ? null : t(errors.password)}
+          renderInput={(inputProps) => (
+            <PasswordInput
+              {...inputProps}
+              name="password"
+              autoComplete="current-password"
+              autoFocus={defaultEmail !== ''}
+            />
+          )}
         />
         <WebAppLink
           path={WebAppPaths.FORGOT_PASSWORD}
@@ -96,52 +116,12 @@ export function LoginForm({ onLogin }: LoginFormProps): React.JSX.Element {
         </Button>
         <p className="text-center text-small text-muted-foreground">
           {t('login.no_account')}{' '}
-          <WebAppLink
-            path={WebAppPaths.SIGNUP}
-            hasExternalIcon
-            className="underline underline-offset-3"
-          >
+          <SwitchScreenButton onClick={onShowSignup}>
             {t('login.create_account')}
-          </WebAppLink>
+          </SwitchScreenButton>
         </p>
       </PopupFooter>
     </form>
-  )
-}
-
-interface LoginFieldProps {
-  name: keyof LoginRequestInput
-  label: string
-  error: string | null
-}
-
-function LoginField({ name, label, error }: LoginFieldProps): React.JSX.Element {
-  const inputId = useId()
-  const errorId = useId()
-  const inputProps = {
-    id: inputId,
-    name,
-    className: COMPACT_FIELD_CLASS_NAME,
-    'aria-invalid': error !== null,
-    'aria-describedby': error === null ? undefined : errorId,
-  }
-
-  return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={inputId} className={COMPACT_LABEL_CLASS_NAME}>
-        {label}
-      </Label>
-      {name === 'email' ? (
-        <Input {...inputProps} type="email" autoComplete="username" />
-      ) : (
-        <PasswordInput {...inputProps} autoComplete="current-password" />
-      )}
-      {error === null ? null : (
-        <p id={errorId} className={FIELD_ERROR_CLASS_NAME}>
-          {error}
-        </p>
-      )}
-    </div>
   )
 }
 
