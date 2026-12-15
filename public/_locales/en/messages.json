@@ -32,6 +32,15 @@
   "popup__signed_in_hint": {
     "message": "Open a product page in a shop, then click the bow to add it to a list."
   },
+  "popup__page_reading": {
+    "message": "Reading this page…"
+  },
+  "popup__page_product": {
+    "message": "On this page: <strong>{name}</strong>"
+  },
+  "popup__page_no_product": {
+    "message": "No product found on this page."
+  },
   "popup__email_not_verified": {
     "message": "Verify your email address ({email}) to keep using Keimêlion, then try again."
   },

@@ -15,6 +15,7 @@ src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
   entrypoints/        # One file or folder per extension context, kept thin (WXT convention)
     background.ts     # Service worker: registers listeners synchronously, owns the session
     popup/            # React popup
+    product-reader.content.ts  # Injected on demand into the active tab, returns the product draft
     design-system/    # Dev-only gallery of every component, skipped in builds
   components/
     ui/, shared/, icons/  # Copied from Keimelion-Web (same paths), see "Design system"
@@ -22,6 +23,7 @@ src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
   lib/                # utils.ts and brand.ts copied from the web app; i18n, theme, web-app URLs
   styles/             # tokens.css + globals.css copied from the web app, bundled fonts
   auth/               # Session: store, refresh, messages between popup and background
+  product/            # Product read from the open page: pure reader, draft schema, injection
   api/                # apiHttpClient: authenticated SDK client for features
   config/env.ts       # Validated environment
   test/               # Vitest setup, API mocks, renderWithIntl
@@ -47,6 +49,12 @@ public/_locales/      # en and fr messages
   uses `<tag>…</tag>` and `useTranslateRich()`, as in the web app. French must read as written by
   a native speaker.
 - **Permissions**: adding one triggers a warning for every installed user. Ask before adding any.
+  Pages are read with `activeTab` + `scripting` only: nothing is declared in `content_scripts` and
+  there is no host permission besides the API, so a script runs on a page only once the user opens
+  the popup on it.
+- **Page reading**: `src/product/read-product.ts` stays a pure function of a `Document` (no DOM
+  change, no network, no console), tested on HTML fixtures. Every value goes through the SDK
+  schema of the add-product field it fills; one the API would refuse is dropped.
 - **Imports**: WXT auto-imports are off. `@/` is `src/` (`@/auth/session`), as in Keimelion-Web.
 
 ## Design system

@@ -11,6 +11,7 @@ import {
 } from '@/auth/session-messages'
 import { SessionStatuses } from '@/auth/session-state'
 import type { SessionState } from '@/auth/session-state'
+import { readActiveTabProduct } from '@/product/read-active-tab'
 import { SESSION_USER } from '@/test/api-mock'
 import { renderWithIntl } from '@/test/test-utils'
 import { App } from './App'
@@ -21,6 +22,8 @@ vi.mock('@/auth/session-messages', () => ({
   requestRegister: vi.fn(),
   requestLogout: vi.fn(),
 }))
+
+vi.mock('@/product/read-active-tab', () => ({ readActiveTabProduct: vi.fn() }))
 
 const SIGNED_IN: SessionState = { status: SessionStatuses.SIGNED_IN, user: SESSION_USER }
 const SIGNED_OUT: SessionState = { status: SessionStatuses.SIGNED_OUT }
@@ -38,6 +41,7 @@ describe('App', () => {
     vi.mocked(requestLogin).mockReset()
     vi.mocked(requestRegister).mockReset()
     vi.mocked(requestLogout).mockReset()
+    vi.mocked(readActiveTabProduct).mockReset().mockResolvedValue(null)
   })
 
   it('signs in from the form', async () => {
@@ -98,6 +102,29 @@ describe('App', () => {
     expect(await screen.findByTitle(SESSION_USER.username ?? '')).toHaveTextContent(
       (SESSION_USER.username ?? '').charAt(0).toUpperCase(),
     )
+  })
+
+  it('names the product read on the active tab once signed in', async () => {
+    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
+    vi.mocked(readActiveTabProduct).mockResolvedValue({
+      name: 'Arc table lamp',
+      imageUrl: null,
+      price: null,
+      currency: null,
+      gtin: null,
+      sourceUrl: 'https://shop.example.com/p/1',
+    })
+    renderWithIntl(<App />)
+
+    expect(await screen.findByText('Arc table lamp')).toBeInTheDocument()
+    expect(screen.getByText(/On this page:/)).toBeInTheDocument()
+  })
+
+  it('says when the active tab has no product', async () => {
+    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
+    renderWithIntl(<App />)
+
+    expect(await screen.findByText('No product found on this page.')).toBeInTheDocument()
   })
 
   it('returns to the login form after a logout', async () => {
