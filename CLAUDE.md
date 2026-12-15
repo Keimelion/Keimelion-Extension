@@ -23,7 +23,8 @@ src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
   lib/                # utils.ts and brand.ts copied from the web app; i18n, theme, web-app URLs
   styles/             # tokens.css + globals.css copied from the web app, bundled fonts
   auth/               # Session: store, refresh, messages between popup and background
-  product/            # Product read from the open page: pure reader, draft schema, injection
+  product/            # Product read from the open page: draft schema, injection, readProduct
+    readers/          # Extraction strategies: generic (JSON-LD, microdata, meta, heading), registry
   api/                # apiHttpClient: authenticated SDK client for features
   config/env.ts       # Validated environment
   test/               # Vitest setup, API mocks, renderWithIntl
@@ -52,9 +53,16 @@ public/_locales/      # en and fr messages
   Pages are read with `activeTab` + `scripting` only: nothing is declared in `content_scripts` and
   there is no host permission besides the API, so a script runs on a page only once the user opens
   the popup on it.
-- **Page reading**: `src/product/read-product.ts` stays a pure function of a `Document` (no DOM
-  change, no network, no console), tested on HTML fixtures. Every value goes through the SDK
-  schema of the add-product field it fills; one the API would refuse is dropped.
+- **Page reading**: readers (`src/product/readers/`) are pure, synchronous functions of a
+  `Document` (no DOM change, no network, no console), tested on HTML fixtures. `readProduct` runs
+  the page's shop reader if any, then the generic ones, and takes each field from the first reader
+  giving a value its SDK schema accepts; one the API would refuse is dropped. A reader that throws
+  counts as finding nothing. Price and currency always come from the same reader.
+- **Adding a shop reader**: one file `src/product/readers/sites/<shop>.reader.ts` exporting a
+  `SiteProductReader` (`name`, `domains`, `read`), its HTML fixtures and tests, and one line in
+  `SITE_READERS` (`readers.registry.ts`). A domain matches its subdomains (`fnac.com` covers
+  `www.fnac.com`), as in the API's scrapers. Fill only what the shop's page gives better than the
+  generic readers; leave the rest null.
 - **Imports**: WXT auto-imports are off. `@/` is `src/` (`@/auth/session`), as in Keimelion-Web.
 
 ## Design system

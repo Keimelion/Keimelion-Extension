@@ -6,12 +6,18 @@ import microdataOnlyHtml from './fixtures/microdata-only.html?raw'
 import openGraphOnlyHtml from './fixtures/open-graph-only.html?raw'
 import shopLikeHtml from './fixtures/shop-like.html?raw'
 import { readProduct } from './read-product'
+import { EMPTY_PAGE_PRODUCT } from './readers/reader.types'
+import type { SiteProductReader } from './readers/reader.types'
 import type { ProductDraft } from './product-draft'
 
 const PAGE_URL = 'https://shop.example.com/p/1'
 
-function readHtml(html: string, pageUrl: string = PAGE_URL): ProductDraft {
-  return readProduct(new DOMParser().parseFromString(html, 'text/html'), pageUrl)
+function readHtml(
+  html: string,
+  pageUrl: string = PAGE_URL,
+  siteReaders: SiteProductReader[] = [],
+): ProductDraft {
+  return readProduct(new DOMParser().parseFromString(html, 'text/html'), pageUrl, siteReaders)
 }
 
 describe('readProduct', () => {
@@ -95,5 +101,51 @@ describe('readProduct', () => {
     const document = new DOMParser().parseFromString(`<h1>${'🎧'.repeat(310)}</h1>`, 'text/html')
 
     expect(readProduct(document, PAGE_URL).name).toBe('🎧'.repeat(300))
+  })
+
+  describe('with a shop reader', () => {
+    const SHOP_URL = 'https://www.shop.example.com/p/1'
+
+    function shopReader(read: SiteProductReader['read']): SiteProductReader {
+      return { name: 'shop', domains: ['shop.example.com'], read }
+    }
+
+    it('takes what the shop reader finds and fills the rest from the generic readers', () => {
+      const reader = shopReader(() => ({ ...EMPTY_PAGE_PRODUCT, name: 'Arc lamp (shop reader)' }))
+
+      expect(readHtml(jsonLdOnlyHtml, SHOP_URL, [reader])).toEqual({
+        name: 'Arc lamp (shop reader)',
+        imageUrl: 'https://www.shop.example.com/media/arc-lamp.jpg',
+        price: '1299.99',
+        currency: 'EUR',
+        gtin: '04006381333931',
+        sourceUrl: SHOP_URL,
+      })
+    })
+
+    it('gives the shop reader the document and the page URL', () => {
+      const reader = shopReader((document, pageUrl) => ({
+        ...EMPTY_PAGE_PRODUCT,
+        name: `${document.querySelector('h1')?.textContent ?? ''} @ ${new URL(pageUrl).pathname}`,
+      }))
+
+      expect(readHtml(jsonLdOnlyHtml, SHOP_URL, [reader]).name).toBe('Arc table lamp @ /p/1')
+    })
+
+    it('skips a shop reader that throws', () => {
+      const reader = shopReader(() => {
+        throw new TypeError('The shop changed its page')
+      })
+
+      expect(readHtml(jsonLdOnlyHtml, SHOP_URL, [reader]).name).toBe('Arc table lamp, brass')
+    })
+
+    it('ignores the shop reader on another site', () => {
+      const reader = shopReader(() => ({ ...EMPTY_PAGE_PRODUCT, name: 'Wrong shop' }))
+
+      expect(readHtml(jsonLdOnlyHtml, 'https://other-shop.example.com/p/1', [reader]).name).toBe(
+        'Arc table lamp, brass',
+      )
+    })
   })
 })
