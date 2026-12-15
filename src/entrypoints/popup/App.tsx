@@ -14,7 +14,7 @@ import { useSession } from '@/auth/use-session'
 import type { Session } from '@/auth/use-session'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
-import { PageReadStatuses, useActiveTabProduct } from '@/product/use-active-tab-product'
+import { AddGiftScreen } from './add-gift/add-gift-screen'
 import { LoginForm } from './login-form'
 import { SignupForm } from './signup-form'
 
@@ -23,7 +23,18 @@ export function App(): React.JSX.Element {
   const user = readSignedInUser(session)
 
   return (
-    <PopupShell headerAction={user === null ? null : <UserAvatar user={user} />}>
+    <PopupShell
+      headerAction={
+        user === null ? null : (
+          <div className="flex items-center gap-3">
+            {session.state?.status === SessionStatuses.SIGNED_IN ? (
+              <HeaderLogoutButton onLogout={session.logout} />
+            ) : null}
+            <UserAvatar user={user} />
+          </div>
+        )
+      }
+    >
       <PopupContent session={session} />
     </PopupShell>
   )
@@ -84,21 +95,12 @@ function PopupContent({ session }: PopupContentProps): React.JSX.Element {
     case SessionStatuses.SIGNED_IN:
       return (
         <>
-          {signedUpEmail === null ? null : (
+          {signedUpEmail !== state.user.email ? null : (
             <div className="px-4 pt-4">
               <CheckInboxNotice email={signedUpEmail} />
             </div>
           )}
-          <PopupBody className="items-center py-6 text-center">
-            <h1 className="text-title">
-              {t('popup.signed_in_as', { name: displayName(state.user) })}
-            </h1>
-            <p className="text-small text-muted-foreground">{t('popup.signed_in_hint')}</p>
-            <PageProductLine />
-          </PopupBody>
-          <PopupFooter>
-            <LogoutButton onLogout={logOut} />
-          </PopupFooter>
+          <AddGiftScreen onSessionLost={retry} />
         </>
       )
     case SessionStatuses.EMAIL_NOT_VERIFIED:
@@ -194,28 +196,6 @@ function CheckInboxNotice({ email }: CheckInboxNoticeProps): React.JSX.Element {
   )
 }
 
-// What the product reader found on the active tab, until the add-product screen (KEI-127).
-function PageProductLine(): React.JSX.Element {
-  const t = useTranslate()
-  const translateRich = useTranslateRich()
-  const pageRead = useActiveTabProduct()
-  const name = pageRead.status === PageReadStatuses.READ ? pageRead.draft.name : null
-  return (
-    <p role="status" className="text-small">
-      {pageRead.status === PageReadStatuses.READING ? t('popup.page_reading') : null}
-      {pageRead.status !== PageReadStatuses.READING && name === null
-        ? t('popup.page_no_product')
-        : null}
-      {name === null
-        ? null
-        : translateRich('popup.page_product', {
-            name,
-            strong: (chunks) => <strong>{chunks}</strong>,
-          })}
-    </p>
-  )
-}
-
 function LoadingBody(): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -240,6 +220,20 @@ function RetryButton({ onRetry }: RetryButtonProps): React.JSX.Element {
     <Button className="w-full" onClick={() => void onRetry()}>
       {t('popup.retry')}
     </Button>
+  )
+}
+
+// Until the account menu: the signed-in screen's footer belongs to the gift.
+function HeaderLogoutButton({ onLogout }: LogoutButtonProps): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <button
+      type="button"
+      onClick={() => void onLogout()}
+      className="cursor-pointer rounded-sm text-xs font-semibold text-muted-foreground outline-none focus-ring hover:text-ink"
+    >
+      {t('popup.logout')}
+    </button>
   )
 }
 

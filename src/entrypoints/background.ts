@@ -3,10 +3,12 @@ import { defineBackground } from 'wxt/utils/define-background'
 import { restrictStorageToExtensionPages } from '@/auth/auth-store'
 import { getSessionState } from '@/auth/session'
 import { handleSessionMessage } from '@/auth/session-message-handler'
+import { handleGiftMessage } from '@/gifts/gift-message-handler'
 
 export default defineBackground(() => {
   // Registered synchronously: the message that wakes the service worker would be lost otherwise.
   browser.runtime.onMessage.addListener(handleSessionMessage)
+  browser.runtime.onMessage.addListener(handleGiftMessage)
   void startSession()
 })
 

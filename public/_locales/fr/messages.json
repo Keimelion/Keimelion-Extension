@@ -26,21 +26,6 @@
   "popup__loading": {
     "message": "Chargement…"
   },
-  "popup__signed_in_as": {
-    "message": "Connecté en tant que {name}"
-  },
-  "popup__signed_in_hint": {
-    "message": "Ouvrez la page d'un article dans une boutique, puis cliquez sur le nœud pour l'ajouter à une liste."
-  },
-  "popup__page_reading": {
-    "message": "Lecture de la page…"
-  },
-  "popup__page_product": {
-    "message": "Sur cette page : <strong>{name}</strong>"
-  },
-  "popup__page_no_product": {
-    "message": "Aucun produit trouvé sur cette page."
-  },
   "popup__email_not_verified": {
     "message": "Vérifiez votre adresse e-mail ({email}) pour continuer à utiliser Keimêlion, puis réessayez."
   },
@@ -55,6 +40,168 @@
   },
   "popup__check_inbox": {
     "message": "Nous avons envoyé un lien de confirmation à <strong>{email}</strong>. Ouvrez-le pour activer votre compte."
+  },
+  "common__locale": {
+    "message": "fr"
+  },
+  "gift__reading": {
+    "message": "on déballe la page…"
+  },
+  "gift__edit": {
+    "message": "Modifier"
+  },
+  "gift__name_label": {
+    "message": "Nom"
+  },
+  "gift__name_placeholder": {
+    "message": "Le nom du cadeau"
+  },
+  "gift__name_invalid": {
+    "message": "Donnez un nom au cadeau"
+  },
+  "gift__price_label": {
+    "message": "Prix"
+  },
+  "gift__price_invalid": {
+    "message": "Prix invalide"
+  },
+  "gift__currency_label": {
+    "message": "Devise"
+  },
+  "gift__link_label": {
+    "message": "Lien de la boutique"
+  },
+  "gift__link_invalid": {
+    "message": "Saisissez un lien qui commence par https://"
+  },
+  "gift__remove_image": {
+    "message": "Retirer l'image"
+  },
+  "gift__note_label": {
+    "message": "Un mot pour vos invités"
+  },
+  "gift__note_placeholder": {
+    "message": "un mot pour vos invités…"
+  },
+  "gift__note_invalid": {
+    "message": "Ce mot est trop long."
+  },
+  "gift__quantity_label": {
+    "message": "Quantité souhaitée"
+  },
+  "gift__manual_notice": {
+    "message": "Nous n'avons pas tout lu sur cette page : <strong>complétez ce qui manque</strong>, le nom suffit."
+  },
+  "gift__submit": {
+    "message": "Ajouter à {list}"
+  },
+  "gift__submitting": {
+    "message": "Ajout en cours…"
+  },
+  "gift__list_label": {
+    "message": "Dans la liste"
+  },
+  "gift__list_search": {
+    "message": "Chercher une liste"
+  },
+  "gift__list_no_match": {
+    "message": "Aucune liste ne correspond."
+  },
+  "gift__new_list": {
+    "message": "Nouvelle liste"
+  },
+  "gift__list_count_one": {
+    "message": "{count} cadeau"
+  },
+  "gift__list_count_other": {
+    "message": "{count} cadeaux"
+  },
+  "gift__list_no_date": {
+    "message": "sans date"
+  },
+  "gift__list_shared": {
+    "message": "partagée avec vous"
+  },
+  "gift__list_last_used": {
+    "message": "dernière utilisée"
+  },
+  "gift__added_kicker": {
+    "message": "dans la liste !"
+  },
+  "gift__added_to": {
+    "message": "ajouté à <strong>{list}</strong>"
+  },
+  "gift__quantity_raised": {
+    "message": "quantité passée à {quantity} dans <strong>{list}</strong>"
+  },
+  "gift__undo": {
+    "message": "Annuler l'ajout"
+  },
+  "gift__undoing": {
+    "message": "Annulation…"
+  },
+  "gift__undo_failed": {
+    "message": "L'annulation n'a pas marché. Réessayez, ou ouvrez la liste."
+  },
+  "gift__open_list": {
+    "message": "Ouvrir la liste"
+  },
+  "gift__add_to_another": {
+    "message": "Ajouter à une autre liste"
+  },
+  "gift__already_in_list": {
+    "message": "<strong>Déjà dans {list}.</strong> L'ajouter encore augmente la quantité souhaitée."
+  },
+  "gift__already_at_max": {
+    "message": "<strong>Déjà dans {list}</strong>, avec la quantité maximale."
+  },
+  "gift__raise_quantity": {
+    "message": "Passer la quantité à {quantity}"
+  },
+  "gift__choose_another": {
+    "message": "Choisir une autre liste"
+  },
+  "gift__see_in_list": {
+    "message": "Voir dans la liste"
+  },
+  "gift__not_product_kicker": {
+    "message": "rien à emballer ici"
+  },
+  "gift__not_product_title": {
+    "message": "Ce n'est pas une page produit"
+  },
+  "gift__not_product_hint": {
+    "message": "Ouvrez la page d'un article dans la boutique, puis cliquez à nouveau sur le nœud."
+  },
+  "gift__add_by_hand": {
+    "message": "Ajouter à la main"
+  },
+  "gift__open_my_lists": {
+    "message": "Ouvrir mes listes"
+  },
+  "gift__no_list_kicker": {
+    "message": "pas encore de liste ?"
+  },
+  "gift__no_list_hint": {
+    "message": "Créez-en une sur Keimêlion, puis cliquez à nouveau sur le nœud depuis cette page."
+  },
+  "gift__create_first_list": {
+    "message": "Créer ma première liste"
+  },
+  "gift__not_editable_title": {
+    "message": "Vous ne pouvez plus modifier « {list} »."
+  },
+  "gift__not_editable": {
+    "message": "Elle a peut-être été supprimée, ou votre accès retiré. Choisissez une autre liste."
+  },
+  "gift__offline_title": {
+    "message": "Pas de connexion."
+  },
+  "gift__offline": {
+    "message": "Vos modifications sont gardées : réessayez quand le réseau revient."
+  },
+  "gift__rate_limited": {
+    "message": "Trop d'ajouts d'affilée. Patientez une minute, puis réessayez."
   },
   "login__kicker": {
     "message": "un clic, et c'est dans la liste"

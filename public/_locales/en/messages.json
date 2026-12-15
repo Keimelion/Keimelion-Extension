@@ -26,21 +26,6 @@
   "popup__loading": {
     "message": "Loading…"
   },
-  "popup__signed_in_as": {
-    "message": "Signed in as {name}"
-  },
-  "popup__signed_in_hint": {
-    "message": "Open a product page in a shop, then click the bow to add it to a list."
-  },
-  "popup__page_reading": {
-    "message": "Reading this page…"
-  },
-  "popup__page_product": {
-    "message": "On this page: <strong>{name}</strong>"
-  },
-  "popup__page_no_product": {
-    "message": "No product found on this page."
-  },
   "popup__email_not_verified": {
     "message": "Verify your email address ({email}) to keep using Keimêlion, then try again."
   },
@@ -55,6 +40,168 @@
   },
   "popup__check_inbox": {
     "message": "We sent a confirmation link to <strong>{email}</strong>. Open it to activate your account."
+  },
+  "common__locale": {
+    "message": "en"
+  },
+  "gift__reading": {
+    "message": "Unwrapping the page…"
+  },
+  "gift__edit": {
+    "message": "Edit"
+  },
+  "gift__name_label": {
+    "message": "Name"
+  },
+  "gift__name_placeholder": {
+    "message": "The name of the gift"
+  },
+  "gift__name_invalid": {
+    "message": "Give the gift a name"
+  },
+  "gift__price_label": {
+    "message": "Price"
+  },
+  "gift__price_invalid": {
+    "message": "Invalid price"
+  },
+  "gift__currency_label": {
+    "message": "Currency"
+  },
+  "gift__link_label": {
+    "message": "Shop link"
+  },
+  "gift__link_invalid": {
+    "message": "Enter a link starting with https://"
+  },
+  "gift__remove_image": {
+    "message": "Remove the image"
+  },
+  "gift__note_label": {
+    "message": "A note for your guests"
+  },
+  "gift__note_placeholder": {
+    "message": "a note for your guests…"
+  },
+  "gift__note_invalid": {
+    "message": "This note is too long."
+  },
+  "gift__quantity_label": {
+    "message": "Desired quantity"
+  },
+  "gift__manual_notice": {
+    "message": "We could not read everything on this page: <strong>fill in what is missing</strong>, the name is enough."
+  },
+  "gift__submit": {
+    "message": "Add to {list}"
+  },
+  "gift__submitting": {
+    "message": "Adding…"
+  },
+  "gift__list_label": {
+    "message": "In the list"
+  },
+  "gift__list_search": {
+    "message": "Search for a list"
+  },
+  "gift__list_no_match": {
+    "message": "No list matches."
+  },
+  "gift__new_list": {
+    "message": "New list"
+  },
+  "gift__list_count_one": {
+    "message": "{count} gift"
+  },
+  "gift__list_count_other": {
+    "message": "{count} gifts"
+  },
+  "gift__list_no_date": {
+    "message": "no date"
+  },
+  "gift__list_shared": {
+    "message": "shared with you"
+  },
+  "gift__list_last_used": {
+    "message": "last used"
+  },
+  "gift__added_kicker": {
+    "message": "on the list!"
+  },
+  "gift__added_to": {
+    "message": "added to <strong>{list}</strong>"
+  },
+  "gift__quantity_raised": {
+    "message": "now {quantity} wanted in <strong>{list}</strong>"
+  },
+  "gift__undo": {
+    "message": "Undo"
+  },
+  "gift__undoing": {
+    "message": "Undoing…"
+  },
+  "gift__undo_failed": {
+    "message": "It could not be undone. Try again, or open the list."
+  },
+  "gift__open_list": {
+    "message": "Open the list"
+  },
+  "gift__add_to_another": {
+    "message": "Add to another list"
+  },
+  "gift__already_in_list": {
+    "message": "<strong>Already in {list}.</strong> Adding it again raises the desired quantity."
+  },
+  "gift__already_at_max": {
+    "message": "<strong>Already in {list}</strong>, with the highest quantity allowed."
+  },
+  "gift__raise_quantity": {
+    "message": "Raise the quantity to {quantity}"
+  },
+  "gift__choose_another": {
+    "message": "Choose another list"
+  },
+  "gift__see_in_list": {
+    "message": "See it in the list"
+  },
+  "gift__not_product_kicker": {
+    "message": "nothing to wrap here"
+  },
+  "gift__not_product_title": {
+    "message": "This is not a product page"
+  },
+  "gift__not_product_hint": {
+    "message": "Open the page of an article in a shop, then click the bow again."
+  },
+  "gift__add_by_hand": {
+    "message": "Add by hand"
+  },
+  "gift__open_my_lists": {
+    "message": "Open my lists"
+  },
+  "gift__no_list_kicker": {
+    "message": "no list yet?"
+  },
+  "gift__no_list_hint": {
+    "message": "Create one on Keimêlion, then click the bow again on this page."
+  },
+  "gift__create_first_list": {
+    "message": "Create my first list"
+  },
+  "gift__not_editable_title": {
+    "message": "You can no longer edit “{list}”."
+  },
+  "gift__not_editable": {
+    "message": "It may have been deleted, or your access removed. Choose another list."
+  },
+  "gift__offline_title": {
+    "message": "No connection."
+  },
+  "gift__offline": {
+    "message": "Your edits are kept: try again once the network is back."
+  },
+  "gift__rate_limited": {
+    "message": "Too many additions in a row. Wait a minute, then try again."
   },
   "login__kicker": {
     "message": "one click, and it's on the list"

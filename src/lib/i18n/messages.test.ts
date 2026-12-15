@@ -32,9 +32,9 @@ describe('messages', () => {
   })
 
   it('translates through browser.i18n', () => {
-    vi.spyOn(fakeBrowser.i18n, 'getMessage').mockReturnValue('Connecté en tant que {name}')
+    vi.spyOn(fakeBrowser.i18n, 'getMessage').mockReturnValue('Ajouter à {list}')
 
-    expect(translate('popup.signed_in_as', { name: 'Jane' })).toBe('Connecté en tant que Jane')
-    expect(fakeBrowser.i18n.getMessage).toHaveBeenCalledWith('popup__signed_in_as')
+    expect(translate('gift.submit', { list: 'Noël' })).toBe('Ajouter à Noël')
+    expect(fakeBrowser.i18n.getMessage).toHaveBeenCalledWith('gift__submit')
   })
 })

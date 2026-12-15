@@ -1,0 +1,72 @@
+import { ClientErrorCode } from '@keimelion/sdk/client'
+import { listsAddProductRequestSchema, quantityDesiredSchema } from '@keimelion/sdk/schemas'
+import type { ListsAddProductRequestInput } from '@keimelion/sdk/schemas'
+import { browser } from 'wxt/browser'
+import { z } from 'zod'
+import type { AddedGift, GiftResult, ListOptions } from './gift-results'
+
+export const GiftMessageTypes = {
+  GET_LISTS: 'gifts/get-lists',
+  ADD: 'gifts/add',
+  SET_QUANTITY: 'gifts/set-quantity',
+  REMOVE: 'gifts/remove',
+} as const
+
+export const giftMessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal(GiftMessageTypes.GET_LISTS) }),
+  z.object({
+    type: z.literal(GiftMessageTypes.ADD),
+    listId: z.guid(),
+    product: listsAddProductRequestSchema,
+  }),
+  z.object({
+    type: z.literal(GiftMessageTypes.SET_QUANTITY),
+    listItemId: z.guid(),
+    quantityDesired: quantityDesiredSchema,
+  }),
+  z.object({ type: z.literal(GiftMessageTypes.REMOVE), listItemId: z.guid() }),
+])
+
+// What the popup sends, and what the background reads once the schema has parsed it
+export type GiftRequest = z.input<typeof giftMessageSchema>
+export type GiftMessage = z.output<typeof giftMessageSchema>
+
+export function requestLists(): Promise<GiftResult<ListOptions>> {
+  return sendGiftRequest({ type: GiftMessageTypes.GET_LISTS })
+}
+
+export function requestAddGift(
+  listId: string,
+  product: ListsAddProductRequestInput,
+): Promise<GiftResult<AddedGift>> {
+  return sendGiftRequest({ type: GiftMessageTypes.ADD, listId, product })
+}
+
+export function requestSetQuantity(
+  listItemId: string,
+  quantityDesired: number,
+): Promise<GiftResult<null>> {
+  return sendGiftRequest({ type: GiftMessageTypes.SET_QUANTITY, listItemId, quantityDesired })
+}
+
+export function requestRemoveGift(listItemId: string): Promise<GiftResult<null>> {
+  return sendGiftRequest({ type: GiftMessageTypes.REMOVE, listItemId })
+}
+
+// Never rejects: the background replies null when it failed unexpectedly, and the message itself is
+// refused when no background answers.
+async function sendGiftRequest<T>(request: GiftRequest): Promise<GiftResult<T>> {
+  const result = await browser.runtime
+    .sendMessage<GiftRequest, GiftResult<T> | null>(request)
+    .catch(() => null)
+  return (
+    result ?? {
+      isSuccess: false,
+      failure: {
+        errorCode: ClientErrorCode.INVALID_RESPONSE,
+        rejectedFields: [],
+        existingItem: null,
+      },
+    }
+  )
+}
