@@ -32,7 +32,9 @@ export default defineConfig({
     name: '__MSG_extension_name__',
     description: '__MSG_extension_description__',
     default_locale: 'en',
-    permissions: ['storage'],
+    // activeTab + scripting: the product reader runs only in the tab the popup was opened on,
+    // with no host permission and no install warning.
+    permissions: ['storage', 'activeTab', 'scripting'],
     host_permissions: [buildApiHostPermission(import.meta.env.WXT_API_URL)],
   }),
 })

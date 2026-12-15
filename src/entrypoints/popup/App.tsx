@@ -14,6 +14,7 @@ import { useSession } from '@/auth/use-session'
 import type { Session } from '@/auth/use-session'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
+import { PageReadStatuses, useActiveTabProduct } from '@/product/use-active-tab-product'
 import { LoginForm } from './login-form'
 import { SignupForm } from './signup-form'
 
@@ -93,6 +94,7 @@ function PopupContent({ session }: PopupContentProps): React.JSX.Element {
               {t('popup.signed_in_as', { name: displayName(state.user) })}
             </h1>
             <p className="text-small text-muted-foreground">{t('popup.signed_in_hint')}</p>
+            <PageProductLine />
           </PopupBody>
           <PopupFooter>
             <LogoutButton onLogout={logOut} />
@@ -189,6 +191,28 @@ function CheckInboxNotice({ email }: CheckInboxNoticeProps): React.JSX.Element {
         strong: (chunks) => <strong className="break-all">{chunks}</strong>,
       })}
     </Callout>
+  )
+}
+
+// What the product reader found on the active tab, until the add-product screen (KEI-127).
+function PageProductLine(): React.JSX.Element {
+  const t = useTranslate()
+  const translateRich = useTranslateRich()
+  const pageRead = useActiveTabProduct()
+  const name = pageRead.status === PageReadStatuses.READ ? pageRead.draft.name : null
+  return (
+    <p role="status" className="text-small">
+      {pageRead.status === PageReadStatuses.READING ? t('popup.page_reading') : null}
+      {pageRead.status !== PageReadStatuses.READING && name === null
+        ? t('popup.page_no_product')
+        : null}
+      {name === null
+        ? null
+        : translateRich('popup.page_product', {
+            name,
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
+    </p>
   )
 }
 

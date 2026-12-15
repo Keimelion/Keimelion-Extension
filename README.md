@@ -66,6 +66,11 @@ the extension. See `CLAUDE.md` → Design system for how the copies are kept in 
   verified in time: the session is kept and the popup offers a retry. Any other refusal clears it.
 - **No CORS entry in the API**: the host permission lets the extension's own pages and background
   call it.
+- **The page is read only when the popup opens on it.** `activeTab` + `scripting` inject
+  `content-scripts/product-reader.js` into that tab and get the product back as the injection's
+  result. No content script runs on other pages, and the install asks for no access to websites.
+  To try it, open the popup from the toolbar icon on a product page: the full-page popup
+  (`popup.html` in a tab) has no page to read.
 
 ## Testing an unreleased SDK
 
