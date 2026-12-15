@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { browser } from 'wxt/browser'
-import { SESSION_USER } from '@/src/test/api-mock'
+import { SESSION_USER } from '@/test/api-mock'
 import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
 
 const TOKENS = { accessToken: 'access-1', refreshToken: 'refresh-1' }

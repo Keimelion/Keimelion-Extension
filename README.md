@@ -31,11 +31,24 @@ Then open `chrome://extensions`, enable _Developer mode_, click _Load unpacked_ 
 | `npm test`          | Vitest, with an in-memory fake of the `browser` API |
 | `npm run format`    | Prettier                                            |
 
+While `npm run dev` runs, `chrome-extension://<id>/design-system.html` shows every component in light
+and dark (the id is on `chrome://extensions`). Builds leave this page out.
+
 ## Environment
 
-`WXT_API_URL` is the only variable. It is inlined at build time and becomes the only host permission
-of the manifest. `npm run dev` reads `.env`; `npm run build` reads `.env.production` (the production
-API). To build against another API, create `.env.production.local`.
+| Variable          | Role                                                                     |
+| ----------------- | ------------------------------------------------------------------------ |
+| `WXT_API_URL`     | Keimelion API. Becomes the only host permission of the manifest          |
+| `WXT_WEB_APP_URL` | Keimelion web app, for the sign-up and password reset links of the popup |
+
+Both are public and inlined at build time. `npm run dev` reads `.env`; `npm run build` reads
+`.env.production` (production URLs). To build against another API, create `.env.production.local`.
+
+## Design
+
+The popup uses the design system of the web app: its tokens, theme and components are copied into
+`src/` at the same paths, with Tailwind CSS v4. Dark mode follows the system. The fonts ship inside
+the extension. See `CLAUDE.md` → Design system for how the copies are kept in sync.
 
 ## Authentication
 

@@ -5,65 +5,91 @@
   "extension_description": {
     "message": "Ajoutez les produits trouvés en ligne à vos listes de souhaits Keimêlion."
   },
-  "popup_loading": {
+  "common__dialog__close": {
+    "message": "Fermer"
+  },
+  "common__callout__dismiss": {
+    "message": "Masquer"
+  },
+  "common__password_input__show": {
+    "message": "Afficher le mot de passe"
+  },
+  "common__stepper__decrease": {
+    "message": "Diminuer"
+  },
+  "common__stepper__increase": {
+    "message": "Augmenter"
+  },
+  "common__opens_in_new_tab": {
+    "message": "s'ouvre dans un nouvel onglet"
+  },
+  "popup__loading": {
     "message": "Chargement…"
   },
-  "popup_signed_in_as": {
-    "message": "Connecté en tant que $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
+  "popup__signed_in_as": {
+    "message": "Connecté en tant que {name}"
   },
-  "popup_email_not_verified": {
-    "message": "Vérifiez votre adresse e-mail ($EMAIL$) pour continuer à utiliser Keimêlion, puis réessayez.",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      }
-    }
+  "popup__signed_in_hint": {
+    "message": "Ouvrez la page d'un article dans une boutique, puis cliquez sur le nœud pour l'ajouter à une liste."
   },
-  "popup_retry": {
+  "popup__email_not_verified": {
+    "message": "Vérifiez votre adresse e-mail ({email}) pour continuer à utiliser Keimêlion, puis réessayez."
+  },
+  "popup__retry": {
     "message": "Réessayer"
   },
-  "popup_logout": {
+  "popup__logout": {
     "message": "Se déconnecter"
   },
-  "login_title": {
-    "message": "Se connecter"
+  "login__kicker": {
+    "message": "un clic, et c'est dans la liste"
   },
-  "login_email_label": {
-    "message": "Adresse e-mail"
+  "login__title": {
+    "message": "Connectez-vous"
   },
-  "login_email_invalid": {
+  "login__subtitle": {
+    "message": "Une seule fois : l'extension reste connectée à votre compte Keimêlion."
+  },
+  "login__email_label": {
+    "message": "E-mail"
+  },
+  "login__email_invalid": {
     "message": "Saisissez une adresse e-mail valide."
   },
-  "login_password_label": {
+  "login__password_label": {
     "message": "Mot de passe"
   },
-  "login_password_required": {
+  "login__password_required": {
     "message": "Saisissez votre mot de passe."
   },
-  "login_submit": {
+  "login__forgot_password": {
+    "message": "Mot de passe oublié ?"
+  },
+  "login__submit": {
     "message": "Se connecter"
   },
-  "login_wrong_credentials": {
-    "message": "Adresse e-mail ou mot de passe incorrect."
+  "login__no_account": {
+    "message": "Pas encore de compte ?"
   },
-  "login_email_not_verified": {
+  "login__create_account": {
+    "message": "Créer un compte"
+  },
+  "login__wrong_credentials": {
+    "message": "E-mail ou mot de passe incorrect."
+  },
+  "login__email_not_verified": {
     "message": "Vérifiez d'abord votre adresse e-mail : ouvrez le lien que nous vous avons envoyé, puis connectez-vous."
   },
-  "login_account_banned": {
+  "login__account_banned": {
     "message": "Ce compte a été suspendu."
   },
-  "login_too_many_attempts": {
+  "login__too_many_attempts": {
     "message": "Trop de tentatives. Patientez quelques minutes, puis réessayez."
   },
-  "error_unreachable": {
+  "error__unreachable": {
     "message": "Impossible de joindre Keimêlion pour le moment. Vérifiez votre connexion et réessayez."
   },
-  "error_unexpected": {
+  "error__unexpected": {
     "message": "Un souci de notre côté. Réessayez."
   }
 }

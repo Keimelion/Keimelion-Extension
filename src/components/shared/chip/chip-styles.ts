@@ -1,0 +1,3 @@
+// Copied from Keimelion-Web src/components/shared/chip/chip-styles.ts, keep in sync.
+export const CHIP_CLASS_NAME =
+  'touch-target inline-flex h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-raised px-3.5 text-sm font-semibold whitespace-nowrap text-ink shadow-[inset_0_0_0_1.5px_var(--rule)] transition-press outline-none hover:shadow-[inset_0_0_0_1.5px_var(--rule-strong)] focus-ring active:scale-[0.94] disabled:pointer-events-none disabled:opacity-50 aria-checked:bg-brand aria-checked:text-on-brand aria-checked:shadow-none aria-pressed:bg-brand aria-pressed:text-on-brand aria-pressed:shadow-none aria-[current=page]:bg-brand aria-[current=page]:text-on-brand aria-[current=page]:shadow-none [&_svg]:size-4'

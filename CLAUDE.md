@@ -11,14 +11,20 @@ Everything in this repo is in English: code, comments, tests, commits, PRs. The 
 ## Layout
 
 ```
-entrypoints/          # One file or folder per extension context, kept thin (WXT convention)
-  background.ts       # Service worker: registers listeners synchronously, owns the session
-  popup/              # React popup
-src/
+src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
+  entrypoints/        # One file or folder per extension context, kept thin (WXT convention)
+    background.ts     # Service worker: registers listeners synchronously, owns the session
+    popup/            # React popup
+    design-system/    # Dev-only gallery of every component, skipped in builds
+  components/
+    ui/, shared/, icons/  # Copied from Keimelion-Web (same paths), see "Design system"
+    popup/            # The extension's own components: popup shell, alert, gift tile, link
+  lib/                # utils.ts and brand.ts copied from the web app; i18n, theme, web-app URLs
+  styles/             # tokens.css + globals.css copied from the web app, bundled fonts
   auth/               # Session: store, refresh, messages between popup and background
   api/                # apiHttpClient: authenticated SDK client for features
   config/env.ts       # Validated environment
-  test/               # Vitest setup and API mocks
+  test/               # Vitest setup, API mocks, renderWithIntl
 public/_locales/      # en and fr messages
 ```
 
@@ -35,10 +41,29 @@ public/_locales/      # en and fr messages
   an enum or an error code; a contract change ships in the SDK first.
 - **Service worker**: no state in module variables unless losing it is harmless. Register listeners
   synchronously in `defineBackground`.
-- **User-facing strings** go through `browser.i18n.getMessage`, in both `en` and `fr`. French must
-  read as written by a native speaker.
+- **User-facing strings** go through `useTranslate()` (or `translate()` outside React), in both `en`
+  and `fr`. Ids follow the web app (`login.forgot_password`), stored with `__` for each `.` in
+  `public/_locales/*/messages.json`; values are `{name}` placeholders. French must read as written
+  by a native speaker.
 - **Permissions**: adding one triggers a warning for every installed user. Ask before adding any.
-- **Imports**: WXT auto-imports are off. `@/` is the repo root (`@/src/auth/session`).
+- **Imports**: WXT auto-imports are off. `@/` is `src/` (`@/auth/session`), as in Keimelion-Web.
+
+## Design system
+
+The extension shares Keimelion-Web's design system by **copy**, until both consume a shared design
+repo. The repo stays self-contained: no submodule, no `file:` dependency, no path to another repo.
+
+- `src/styles/tokens.css`, `src/styles/globals.css` (the web's `src/app/globals.css`), `src/lib/utils.ts`,
+  and the files under `src/components/{ui,shared,icons}` are copies. Each starts with
+  `Copied from Keimelion-Web <path>, keep in sync`. Keep them identical: a change goes to the web
+  app first, then is copied again. The only allowed differences are noted in that header.
+- Need another web component? Copy it with its tests to the same path, add the header, and add its
+  line to `src/components/icons/index.ts` for an icon. Never redraw what the web app already has.
+- What belongs to the extension only lives in `src/components/popup/`.
+- Colours come from the tokens: ESLint rejects hex colours in `src/`.
+- Fonts are bundled (`src/styles/fonts.css`, latin subset): never load anything from a remote host.
+- The gallery (`chrome-extension://<id>/design-system.html` under `npm run dev`) shows every
+  component in light and dark. Add a new component to it.
 
 ## Workflow
 

@@ -7,7 +7,7 @@ import {
 import type { AuthClient } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import type { LoginRequestInput } from '@keimelion/sdk/schemas'
-import { env } from '@/src/config/env'
+import { env } from '@/config/env'
 import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
 import type { StoredSession } from './auth-store'
 import { SessionStatuses } from './session-state'
