@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
-import {
-  SESSION_USER,
-  USER_FIXTURE,
-  errorResponse,
-  jsonResponse,
-  mockFetch,
-} from '@/src/test/api-mock'
+import { SESSION_USER, USER_FIXTURE, errorResponse, jsonResponse, mockFetch } from '@/test/api-mock'
 import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
 import { getSessionState, login, logout, renewSession } from './session'
 import { SessionStatuses } from './session-state'

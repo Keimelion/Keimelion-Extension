@@ -1,7 +1,7 @@
 import { createHttpClient } from '@keimelion/sdk/client'
-import { readAccessToken } from '@/src/auth/auth-store'
-import { renewSession } from '@/src/auth/session'
-import { env } from '@/src/config/env'
+import { readAccessToken } from '@/auth/auth-store'
+import { renewSession } from '@/auth/session'
+import { env } from '@/config/env'
 
 // Background only. Compose it with the SDK domain factories a feature needs, e.g.
 // createListsClient(apiHttpClient), so the bundle leaves the other domains out.

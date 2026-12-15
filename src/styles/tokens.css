@@ -1,0 +1,167 @@
+/* Copied from Keimelion-Web src/styles/tokens.css, keep in sync. */
+:root,
+.light {
+  --surface: #f3ead9;
+  --raised: #fffaf0;
+  --sunken: #e9dcc3;
+  --rule: #d9ccb6;
+  --rule-strong: #8a7f6c;
+  --ink: #1c1a33;
+  --muted: #5a5570;
+  --brand: #b3204c;
+  --brand-deep: #9a1b41;
+  --brand-soft: #f6e0dc;
+  --on-brand-soft: #8a1538;
+  --hand: #8a1538;
+  --hand-on-paper: #8a1538;
+  --danger: #a3261a;
+  --danger-deep: #7d1c13;
+  --warning: #8a5a00;
+  --success: #13694d;
+  --danger-soft: #fbe9e6;
+  --warning-soft: #fbefd6;
+  --success-soft: #e3f3e9;
+  --focus: #2b45b8;
+
+  --on-brand: #fffaf0;
+  --on-danger: #fffaf0;
+  --on-warning: #fffaf0;
+  --on-success: #fffaf0;
+  --inverse: #1c1a33;
+  --on-inverse: #fffaf0;
+
+  --paper-lilac: #cdb8f5;
+  --paper-rose: #f7b8c8;
+  --paper-sky: #9fcbf2;
+  --paper-mustard: #f2bf3d;
+  --paper-mint: #a8e0c0;
+
+  --gift-lilac: var(--paper-lilac);
+  --gift-rose: var(--paper-rose);
+  --gift-sky: var(--paper-sky);
+  --gift-mustard: var(--paper-mustard);
+  --gift-mint: var(--paper-mint);
+  --gift-ribbon: #fffaf0;
+
+  --tint-lilac: #8f73d9;
+  --tint-rose: #e07a96;
+  --tint-sky: #4a94d6;
+  --tint-mustard: #c48d0a;
+  --tint-mint: #3f9f76;
+
+  --footer: #1c1a33;
+  --on-footer: #cdc6d8;
+  --on-footer-muted: #8f87a2;
+  --footer-logo: #f7b8c8;
+
+  --parcel-top: #e6c48d;
+  --parcel-left: #d6a868;
+  --parcel-right: #c08b4c;
+  --parcel-edge: #a87638;
+  --parcel-tape-top: #f2dcb1;
+  --parcel-tape-side: #e9cf9c;
+  --parcel-label: #fffaf0;
+  --parcel-label-ink: #1c1a33;
+  --parcel-label-muted: #5a5570;
+  --parcel-stamp: #b3204c;
+  --parcel-shadow: rgb(28 26 51 / 0.12);
+
+  --elevation-card: 0 1px 2px rgb(28 26 51 / 0.06), 0 14px 28px -20px rgb(28 26 51 / 0.45);
+  --elevation-float: 0 30px 60px -30px rgb(28 26 51 / 0.6);
+  --elevation-popover:
+    0 0 0 1px rgb(28 26 51 / 0.06), 0 4px 12px rgb(28 26 51 / 0.08),
+    0 24px 48px -12px rgb(28 26 51 / 0.32);
+
+  --scrim: rgb(28 26 51 / 0.42);
+
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-ease-soft-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --reserved-opacity: 0.75;
+  --photo-brightness: 1;
+  --photo-surface: #ffffff;
+
+  --radius: 0.5rem;
+
+  color-scheme: light;
+}
+
+.dark {
+  --surface: #16141f;
+  --raised: #221f2d;
+  --sunken: #2c2839;
+  --rule: #3d3850;
+  --rule-strong: #8f87a2;
+  --ink: #f4ecdf;
+  --muted: #aea6c0;
+  --brand: #f06a8e;
+  --brand-deep: #c94a6e;
+  --brand-soft: #472c3e;
+  --on-brand-soft: #ff9db5;
+  --hand: #ff9db5;
+  --hand-on-paper: #ffcdd9;
+  --danger: #ff7a66;
+  --danger-deep: #d4604f;
+  --warning: #e0a422;
+  --success: #4fc79a;
+  --danger-soft: #3d2220;
+  --warning-soft: #3a2f17;
+  --success-soft: #1f3a30;
+  --focus: #94a6ff;
+
+  --on-brand: #1b1926;
+  --on-danger: #1b1926;
+  --on-warning: #1b1926;
+  --on-success: #1b1926;
+  --inverse: #f4ecdf;
+  --on-inverse: #1b1926;
+
+  --paper-lilac: #4b3f7a;
+  --paper-rose: #6e3048;
+  --paper-sky: #2b4d70;
+  --paper-mustard: #6a5218;
+  --paper-mint: #1e6656;
+
+  --gift-lilac: #8466d6;
+  --gift-rose: #c4568a;
+  --gift-sky: #3f8fd6;
+  --gift-mustard: #e0a422;
+  --gift-mint: #3cc39c;
+  --gift-ribbon: #f4ecdf;
+
+  --tint-lilac: var(--gift-lilac);
+  --tint-rose: var(--gift-rose);
+  --tint-sky: var(--gift-sky);
+  --tint-mustard: var(--gift-mustard);
+  --tint-mint: var(--gift-mint);
+
+  --footer: #0f0e16;
+  --on-footer: #cdc6d8;
+  --on-footer-muted: #8f87a2;
+  --footer-logo: #ff9db5;
+
+  --parcel-top: #b8945e;
+  --parcel-left: #a07c47;
+  --parcel-right: #8a6634;
+  --parcel-edge: #6e5026;
+  --parcel-tape-top: #c9b088;
+  --parcel-tape-side: #b9a078;
+  --parcel-label: #f4ecdf;
+  --parcel-label-ink: #1b1926;
+  --parcel-label-muted: #4a4560;
+  --parcel-stamp: #c41f50;
+  --parcel-shadow: rgb(0 0 0 / 0.4);
+
+  --elevation-card: none;
+  --elevation-float: none;
+  --elevation-popover: 0 0 0 1px var(--rule-strong), 0 24px 48px -12px rgb(0 0 0 / 0.6);
+
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --reserved-opacity: 0.9;
+  --photo-brightness: 0.9;
+  --photo-surface: #f4efe4;
+
+  color-scheme: dark;
+}

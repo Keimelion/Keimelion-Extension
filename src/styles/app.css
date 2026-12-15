@@ -1,0 +1,5 @@
+/* Stylesheet of every extension page: the web app's theme and tokens (same order as its root
+   layout), plus the bundled fonts. */
+@import './globals.css';
+@import './tokens.css';
+@import './fonts.css';

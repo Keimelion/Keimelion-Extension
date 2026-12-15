@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { createUsersClient } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
-import { saveSession } from '@/src/auth/auth-store'
-import {
-  SESSION_USER,
-  USER_FIXTURE,
-  errorResponse,
-  jsonResponse,
-  mockFetch,
-} from '@/src/test/api-mock'
+import { saveSession } from '@/auth/auth-store'
+import { SESSION_USER, USER_FIXTURE, errorResponse, jsonResponse, mockFetch } from '@/test/api-mock'
 import { apiHttpClient } from './api-http-client'
 
 describe('apiHttpClient', () => {

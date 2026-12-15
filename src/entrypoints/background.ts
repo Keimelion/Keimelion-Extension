@@ -1,8 +1,8 @@
 import { browser } from 'wxt/browser'
 import { defineBackground } from 'wxt/utils/define-background'
-import { restrictStorageToExtensionPages } from '@/src/auth/auth-store'
-import { getSessionState } from '@/src/auth/session'
-import { handleSessionMessage } from '@/src/auth/session-message-handler'
+import { restrictStorageToExtensionPages } from '@/auth/auth-store'
+import { getSessionState } from '@/auth/session'
+import { handleSessionMessage } from '@/auth/session-message-handler'
 
 export default defineBackground(() => {
   // Registered synchronously: the message that wakes the service worker would be lost otherwise.
