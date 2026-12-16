@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import emptyHtml from './fixtures/empty.html?raw'
+import fnacProductHtml from './fixtures/fnac-product.html?raw'
 import hostileHtml from './fixtures/hostile.html?raw'
 import jsonLdOnlyHtml from './fixtures/json-ld-only.html?raw'
 import microdataOnlyHtml from './fixtures/microdata-only.html?raw'
@@ -29,6 +30,20 @@ describe('readProduct', () => {
       currency: 'EUR',
       gtin: '04006381333931',
       sourceUrl: PAGE_URL,
+    })
+  })
+
+  it('reads a recorded Fnac page from its JSON-LD: the shop needs no reader of its own', () => {
+    const pageUrl = 'https://www.fnac.com/a20632659/Astro-Bot-PS5-Jeu-video-Playstation-5'
+
+    expect(readHtml(fnacProductHtml, pageUrl)).toEqual({
+      name: 'Astro Bot PS5',
+      imageUrl:
+        'https://static.fnac-static.com/multimedia/Images/58/B5/C0/16/23858008-1505-3756-1/tsp20251005114617/Astro-Bot-PS5.jpg',
+      price: '49.99',
+      currency: 'EUR',
+      gtin: '00711719591818',
+      sourceUrl: pageUrl,
     })
   })
 
