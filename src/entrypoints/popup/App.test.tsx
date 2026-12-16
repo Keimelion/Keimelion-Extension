@@ -11,6 +11,7 @@ import {
 } from '@/auth/session-messages'
 import { SessionStatuses } from '@/auth/session-state'
 import type { SessionState } from '@/auth/session-state'
+import { requestLists } from '@/gifts/gift-messages'
 import { readActiveTabProduct } from '@/product/read-active-tab'
 import { SESSION_USER } from '@/test/api-mock'
 import { renderWithIntl } from '@/test/test-utils'
@@ -24,6 +25,8 @@ vi.mock('@/auth/session-messages', () => ({
 }))
 
 vi.mock('@/product/read-active-tab', () => ({ readActiveTabProduct: vi.fn() }))
+
+vi.mock('@/gifts/gift-messages', () => ({ requestLists: vi.fn() }))
 
 const SIGNED_IN: SessionState = { status: SessionStatuses.SIGNED_IN, user: SESSION_USER }
 const SIGNED_OUT: SessionState = { status: SessionStatuses.SIGNED_OUT }
@@ -42,6 +45,9 @@ describe('App', () => {
     vi.mocked(requestRegister).mockReset()
     vi.mocked(requestLogout).mockReset()
     vi.mocked(readActiveTabProduct).mockReset().mockResolvedValue(null)
+    vi.mocked(requestLists)
+      .mockReset()
+      .mockResolvedValue({ isSuccess: true, data: { lists: [], lastUsedListId: null } })
   })
 
   it('signs in from the form', async () => {
@@ -50,9 +56,7 @@ describe('App', () => {
 
     await submitCredentials('jane@example.com', 'secret')
 
-    expect(
-      await screen.findByRole('heading', { name: `Signed in as ${SESSION_USER.username ?? ''}` }),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('This is not a product page')).toBeInTheDocument()
     expect(requestLogin).toHaveBeenCalledWith({ email: 'jane@example.com', password: 'secret' })
   })
 
@@ -104,29 +108,6 @@ describe('App', () => {
     )
   })
 
-  it('names the product read on the active tab once signed in', async () => {
-    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
-    vi.mocked(readActiveTabProduct).mockResolvedValue({
-      name: 'Arc table lamp',
-      imageUrl: null,
-      price: null,
-      currency: null,
-      gtin: null,
-      sourceUrl: 'https://shop.example.com/p/1',
-    })
-    renderWithIntl(<App />)
-
-    expect(await screen.findByText('Arc table lamp')).toBeInTheDocument()
-    expect(screen.getByText(/On this page:/)).toBeInTheDocument()
-  })
-
-  it('says when the active tab has no product', async () => {
-    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
-    renderWithIntl(<App />)
-
-    expect(await screen.findByText('No product found on this page.')).toBeInTheDocument()
-  })
-
   it('returns to the login form after a logout', async () => {
     vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
     vi.mocked(requestLogout).mockResolvedValue(SIGNED_OUT)
@@ -176,9 +157,6 @@ describe('App', () => {
       expect(
         await screen.findByRole('complementary', { name: 'Check your inbox' }),
       ).toHaveTextContent('We sent a confirmation link to jane@example.com.')
-      expect(
-        screen.getByRole('heading', { name: `Signed in as ${SESSION_USER.username ?? ''}` }),
-      ).toBeInTheDocument()
     })
 
     it('sends no username when the field is left empty', async () => {

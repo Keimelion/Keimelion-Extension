@@ -23,6 +23,7 @@ src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
   lib/                # utils.ts and brand.ts copied from the web app; i18n, theme, web-app URLs
   styles/             # tokens.css + globals.css copied from the web app, bundled fonts
   auth/               # Session: store, refresh, messages between popup and background
+  gifts/              # Lists and gifts: popup messages, background handler, last-used list
   product/            # Product read from the open page: draft schema, injection, readProduct
     readers/          # Extraction strategies: generic (JSON-LD, microdata, meta, heading), registry
   api/                # apiHttpClient: authenticated SDK client for features
@@ -58,6 +59,8 @@ public/_locales/      # en and fr messages
   the page's shop reader if any, then the generic ones, and takes each field from the first reader
   giving a value its SDK schema accepts; one the API would refuse is dropped. A reader that throws
   counts as finding nothing. Price and currency always come from the same reader.
+- **API calls**: the background makes them (`src/gifts/gifts.ts`) and answers the popup's messages
+  with a `GiftResult`: data, or the error code and rejected fields. The popup never calls the API.
 - **Adding a shop reader**: one file `src/product/readers/sites/<shop>.reader.ts` exporting a
   `SiteProductReader` (`name`, `domains`, `read`), its HTML fixtures and tests, and one line in
   `SITE_READERS` (`readers.registry.ts`). A domain matches its subdomains (`fnac.com` covers

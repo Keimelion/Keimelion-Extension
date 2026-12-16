@@ -1,0 +1,312 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { ClientErrorCode } from '@keimelion/sdk/client'
+import { ErrorCode } from '@keimelion/sdk/enums'
+import {
+  requestAddGift,
+  requestLists,
+  requestRemoveGift,
+  requestSetQuantity,
+} from '@/gifts/gift-messages'
+import type { GiftFailure, GiftResult, ListOption } from '@/gifts/gift-results'
+import { readActiveTabProduct } from '@/product/read-active-tab'
+import type { ProductDraft } from '@/product/product-draft'
+import { renderWithIntl } from '@/test/test-utils'
+import { AddGiftScreen } from './add-gift-screen'
+
+vi.mock('@/gifts/gift-messages', () => ({
+  requestLists: vi.fn(),
+  requestAddGift: vi.fn(),
+  requestSetQuantity: vi.fn(),
+  requestRemoveGift: vi.fn(),
+}))
+
+vi.mock('@/product/read-active-tab', () => ({ readActiveTabProduct: vi.fn() }))
+
+const LIST_ITEM_ID = '55555555-5555-4555-8555-555555555555'
+
+const WEDDING: ListOption = {
+  id: '11111111-1111-4111-8111-111111111111',
+  title: 'Léa & Axel',
+  eventDate: '2027-06-14',
+  itemCount: 18,
+  occasionSlug: 'wedding',
+  isOwned: true,
+}
+
+const BIRTH: ListOption = {
+  id: '22222222-2222-4222-8222-222222222222',
+  title: 'Fête de Nour',
+  eventDate: null,
+  itemCount: 1,
+  occasionSlug: 'birth',
+  isOwned: false,
+}
+
+const LAMP: ProductDraft = {
+  name: 'Arc table lamp',
+  imageUrl: null,
+  price: '89.00',
+  currency: 'EUR',
+  gtin: null,
+  sourceUrl: 'https://www.shop.example.com/p/1',
+}
+
+const onSessionLost = vi.fn<() => Promise<void>>()
+
+function refuse(failure: Partial<GiftFailure>): GiftResult<never> {
+  return {
+    isSuccess: false,
+    failure: {
+      errorCode: ErrorCode.INTERNAL_ERROR,
+      rejectedFields: [],
+      existingItem: null,
+      ...failure,
+    },
+  }
+}
+
+function serveLists(lists: ListOption[], lastUsedListId: string | null = null): void {
+  vi.mocked(requestLists).mockResolvedValue({ isSuccess: true, data: { lists, lastUsedListId } })
+}
+
+function renderScreen(): void {
+  renderWithIntl(<AddGiftScreen onSessionLost={onSessionLost} />)
+}
+
+async function clickButton(name: string | RegExp): Promise<void> {
+  await userEvent.click(await screen.findByRole('button', { name }))
+}
+
+describe('AddGiftScreen', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    onSessionLost.mockResolvedValue()
+    vi.mocked(readActiveTabProduct).mockResolvedValue(LAMP)
+    vi.mocked(requestAddGift).mockResolvedValue({
+      isSuccess: true,
+      data: { listItemId: LIST_ITEM_ID },
+    })
+    serveLists([WEDDING, BIRTH])
+  })
+
+  it('previews the product and adds it to the last used list', async () => {
+    serveLists([WEDDING, BIRTH], BIRTH.id)
+    renderScreen()
+
+    expect(await screen.findByRole('heading', { name: 'Arc table lamp' })).toBeInTheDocument()
+    expect(screen.getByText('€89.00')).toBeInTheDocument()
+    expect(screen.getByText('shop.example.com')).toBeInTheDocument()
+    expect(screen.getByText('no date · 1 gift · shared with you · last used')).toBeInTheDocument()
+    await clickButton('Add to Fête de Nour')
+
+    expect(requestAddGift).toHaveBeenCalledWith(BIRTH.id, {
+      name: 'Arc table lamp',
+      price: '89.00',
+      currency: 'EUR',
+      sourceUrl: LAMP.sourceUrl,
+      quantityDesired: 1,
+    })
+    expect(await screen.findByText('on the list!')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Open the list/ })).toHaveAttribute(
+      'href',
+      `https://app.test/lists/${BIRTH.id}`,
+    )
+  })
+
+  it('finds a list without its accents and picks it', async () => {
+    renderScreen()
+
+    await clickButton(/Léa & Axel.*June 14, 2027 · 18 gifts/)
+    await userEvent.type(screen.getByRole('searchbox'), 'fete')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    await clickButton(/^Fête de Nour/)
+
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add to Fête de Nour' })).toBeInTheDocument()
+  })
+
+  it('sends the edits, the note and the quantity', async () => {
+    renderScreen()
+
+    await clickButton('Edit')
+    const price = screen.getByLabelText('Price')
+    await userEvent.clear(price)
+    await userEvent.type(price, '75,50')
+    await userEvent.type(screen.getByLabelText('A note for your guests'), 'for the lounge')
+    await clickButton('Increase')
+    await clickButton('Add to Léa & Axel')
+
+    expect(requestAddGift).toHaveBeenCalledWith(
+      WEDDING.id,
+      expect.objectContaining({
+        price: '75.50',
+        creatorNote: 'for the lounge',
+        quantityDesired: 2,
+      }),
+    )
+  })
+
+  it('undoes the addition and comes back to the product', async () => {
+    vi.mocked(requestRemoveGift).mockResolvedValue({ isSuccess: true, data: null })
+    renderScreen()
+
+    await clickButton('Add to Léa & Axel')
+    await clickButton('Undo')
+
+    expect(requestRemoveGift).toHaveBeenCalledWith(LIST_ITEM_ID)
+    expect(await screen.findByRole('button', { name: 'Add to Léa & Axel' })).toBeInTheDocument()
+  })
+
+  it('says when the undo failed', async () => {
+    vi.mocked(requestRemoveGift).mockResolvedValue(refuse({}))
+    renderScreen()
+
+    await clickButton('Add to Léa & Axel')
+    await clickButton('Undo')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('It could not be undone.')
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled()
+  })
+
+  describe('when the product is already in the list', () => {
+    beforeEach(() => {
+      vi.mocked(requestAddGift).mockResolvedValue(
+        refuse({
+          errorCode: ErrorCode.LIST_ITEM_ALREADY_EXISTS,
+          existingItem: { listItemId: LIST_ITEM_ID, quantityDesired: 3 },
+        }),
+      )
+      vi.mocked(requestSetQuantity).mockResolvedValue({ isSuccess: true, data: null })
+    })
+
+    it('raises its quantity, and the undo restores it without removing the gift', async () => {
+      renderScreen()
+
+      await clickButton('Add to Léa & Axel')
+      expect(await screen.findByText('Already in Léa & Axel.')).toBeInTheDocument()
+      await clickButton('Raise the quantity to 4')
+      expect(requestSetQuantity).toHaveBeenLastCalledWith(LIST_ITEM_ID, 4)
+
+      await clickButton('Undo')
+      expect(requestSetQuantity).toHaveBeenLastCalledWith(LIST_ITEM_ID, 3)
+      expect(requestRemoveGift).not.toHaveBeenCalled()
+    })
+
+    it('forgets it once another list is chosen', async () => {
+      renderScreen()
+
+      await clickButton('Add to Léa & Axel')
+      await clickButton('Choose another list')
+      await clickButton(/^Fête de Nour/)
+
+      expect(screen.getByRole('button', { name: 'Add to Fête de Nour' })).toBeInTheDocument()
+      expect(screen.queryByText('Already in Léa & Axel.')).not.toBeInTheDocument()
+    })
+  })
+
+  it('opens the form on a page without a price', async () => {
+    vi.mocked(readActiveTabProduct).mockResolvedValue({ ...LAMP, name: null, price: null })
+    renderScreen()
+
+    expect(await screen.findByText('fill in what is missing')).toBeInTheDocument()
+    await clickButton('Add to Léa & Axel')
+
+    expect(screen.getByLabelText(/^Name/)).toHaveAccessibleDescription('Give the gift a name')
+    expect(requestAddGift).not.toHaveBeenCalled()
+  })
+
+  it('offers to add by hand where there is no page to read', async () => {
+    vi.mocked(readActiveTabProduct).mockResolvedValue(null)
+    renderScreen()
+
+    expect(
+      await screen.findByRole('heading', { name: 'This is not a product page' }),
+    ).toBeInTheDocument()
+    await clickButton('Add by hand')
+    await userEvent.type(screen.getByLabelText(/^Name/), 'A lamp')
+    await clickButton('Add to Léa & Axel')
+
+    expect(requestAddGift).toHaveBeenCalledWith(
+      WEDDING.id,
+      expect.objectContaining({ name: 'A lamp' }),
+    )
+  })
+
+  it('links to the web app when there is no list yet', async () => {
+    serveLists([])
+    renderScreen()
+
+    expect(await screen.findByRole('link', { name: /Create my first list/ })).toHaveAttribute(
+      'href',
+      'https://app.test/lists/new',
+    )
+    expect(screen.getByRole('heading', { name: 'Arc table lamp' })).toBeInTheDocument()
+  })
+
+  it('shows the fields the API rejected', async () => {
+    vi.mocked(requestAddGift).mockResolvedValue(
+      refuse({ errorCode: ErrorCode.UNPROCESSABLE_ENTITY, rejectedFields: ['sourceUrl'] }),
+    )
+    renderScreen()
+
+    await clickButton('Add to Léa & Axel')
+
+    expect(await screen.findByLabelText('Shop link')).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('drops a list the user can no longer edit and offers another', async () => {
+    vi.mocked(requestAddGift).mockResolvedValue(refuse({ errorCode: ErrorCode.FORBIDDEN }))
+    renderScreen()
+
+    await clickButton('Add to Léa & Axel')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'You can no longer edit “Léa & Axel”.',
+    )
+    expect(screen.getByRole('button', { name: 'Add to Fête de Nour' })).toBeInTheDocument()
+  })
+
+  it('keeps the edits and retries after a network failure', async () => {
+    vi.mocked(requestAddGift).mockResolvedValueOnce(
+      refuse({ errorCode: ClientErrorCode.NETWORK_ERROR }),
+    )
+    renderScreen()
+
+    await userEvent.type(await screen.findByLabelText('A note for your guests'), 'for the lounge')
+    await clickButton('Add to Léa & Axel')
+    expect(await screen.findByRole('alert')).toHaveTextContent('No connection.')
+    await clickButton('Try again')
+
+    expect(requestAddGift).toHaveBeenLastCalledWith(
+      WEDDING.id,
+      expect.objectContaining({ creatorNote: 'for the lounge' }),
+    )
+    expect(await screen.findByText('on the list!')).toBeInTheDocument()
+  })
+
+  it('retries loading the lists', async () => {
+    vi.mocked(requestLists).mockResolvedValueOnce(
+      refuse({ errorCode: ClientErrorCode.NETWORK_ERROR }),
+    )
+    renderScreen()
+
+    await clickButton('Try again')
+
+    expect(await screen.findByRole('button', { name: 'Add to Léa & Axel' })).toBeInTheDocument()
+  })
+
+  it('hands over a lost session, when loading the lists or adding', async () => {
+    vi.mocked(requestAddGift).mockResolvedValue(refuse({ errorCode: ErrorCode.UNAUTHORIZED }))
+    renderScreen()
+    await clickButton('Add to Léa & Axel')
+    expect(onSessionLost).toHaveBeenCalledOnce()
+
+    vi.mocked(requestLists).mockResolvedValue(refuse({ errorCode: ErrorCode.UNAUTHORIZED }))
+    renderScreen()
+    await vi.waitFor(() => {
+      expect(onSessionLost).toHaveBeenCalledTimes(2)
+    })
+  })
+})
