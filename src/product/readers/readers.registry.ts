@@ -2,12 +2,13 @@ import { headingReader } from './heading.reader'
 import { jsonLdReader } from './json-ld.reader'
 import { metaReader } from './meta.reader'
 import { microdataReader } from './microdata.reader'
+import { amazonReader } from './sites/amazon.reader'
 import { listDomainCandidates } from './site-domain'
 import type { ProductReader, SiteProductReader } from './reader.types'
 
-// Shop readers, one file each under sites/ (KEI-237: Amazon, Fnac, Cdiscount). Two readers must not
-// claim the same domain.
-export const SITE_READERS: readonly SiteProductReader[] = []
+// Shop readers, one file each under sites/, for the shops the generic readers read badly. Two readers
+// must not claim the same domain.
+export const SITE_READERS: readonly SiteProductReader[] = [amazonReader]
 
 // Every page, most reliable first. A field is taken from the first reader that gives a valid value.
 export const GENERIC_READERS: readonly ProductReader[] = [
