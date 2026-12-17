@@ -10,7 +10,6 @@ import { useTranslate } from '@/lib/i18n/use-translate'
 import { OCCASION_PAPER_CLASS_NAMES, getOccasionPaper } from '@/lib/occasions/occasion-paper'
 import { OCCASION_SHAPE_BY_PAPER } from '@/lib/occasions/occasion-shape'
 import { cn } from '@/lib/utils'
-import { WebAppPaths, buildWebAppUrl } from '@/lib/web-app'
 
 interface ListPickerProps {
   lists: ListOption[]
@@ -20,6 +19,7 @@ interface ListPickerProps {
   isDisabled: boolean
   onOpenChange: (isOpen: boolean) => void
   onSelect: (listId: string) => void
+  onCreateList: () => void
 }
 
 // The choices open under the field, in the flow: a floating panel would be cut by the popup window,
@@ -32,6 +32,7 @@ export function ListPicker({
   isDisabled,
   onOpenChange,
   onSelect,
+  onCreateList,
 }: ListPickerProps): React.JSX.Element {
   const t = useTranslate()
   const labelId = useId()
@@ -82,6 +83,7 @@ export function ListPicker({
           selectedListId={selectedList.id}
           lastUsedListId={lastUsedListId}
           onSelect={onSelect}
+          onCreateList={onCreateList}
         />
       ) : null}
     </div>
@@ -94,6 +96,7 @@ interface ListChoicesProps {
   selectedListId: string
   lastUsedListId: string | null
   onSelect: (listId: string) => void
+  onCreateList: () => void
 }
 
 function ListChoices({
@@ -102,6 +105,7 @@ function ListChoices({
   selectedListId,
   lastUsedListId,
   onSelect,
+  onCreateList,
 }: ListChoicesProps): React.JSX.Element {
   const t = useTranslate()
   const [query, setQuery] = useState('')
@@ -149,18 +153,16 @@ function ListChoices({
           ))}
         </ul>
       )}
-      <a
-        href={buildWebAppUrl(WebAppPaths.NEW_LIST)}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-1 flex items-center gap-2.5 rounded-xl p-2 text-sm font-bold text-brand outline-none focus-ring hover:bg-sunken"
+      <button
+        type="button"
+        onClick={onCreateList}
+        className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-xl p-2 text-sm font-bold text-brand outline-none focus-ring hover:bg-sunken"
       >
         <span className="flex size-7 shrink-0 items-center justify-center rounded-[9px] border-[1.5px] border-dashed border-brand">
           <PlusIcon className="size-3.5" />
         </span>
         {t('gift.new_list')}
-        <span className="sr-only">({t('common.opens_in_new_tab')})</span>
-      </a>
+      </button>
     </div>
   )
 }

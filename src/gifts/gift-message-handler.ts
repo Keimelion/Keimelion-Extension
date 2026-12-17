@@ -1,6 +1,6 @@
 import { GiftMessageTypes, giftMessageSchema } from './gift-messages'
 import type { GiftMessage } from './gift-messages'
-import { addGift, getListOptions, removeGift, setGiftQuantity } from './gifts'
+import { addGift, createList, getListOptions, removeGift, setGiftQuantity } from './gifts'
 import type { GiftResult } from './gift-results'
 
 type SendResponse = (response?: unknown) => void
@@ -30,6 +30,8 @@ function dispatch(message: GiftMessage): Promise<GiftResult<unknown>> {
   switch (message.type) {
     case GiftMessageTypes.GET_LISTS:
       return getListOptions()
+    case GiftMessageTypes.CREATE_LIST:
+      return createList(message.list)
     case GiftMessageTypes.ADD:
       return addGift(message.listId, message.product)
     case GiftMessageTypes.SET_QUANTITY:

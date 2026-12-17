@@ -9,8 +9,18 @@ export interface ListOption {
   isOwned: boolean
 }
 
+// An occasion a new list can have.
+export interface OccasionOption {
+  id: string
+  slug: string
+  // In English
+  label: string
+}
+
 export interface ListOptions {
   lists: ListOption[]
+  // Empty when they could not be loaded
+  occasions: OccasionOption[]
   // null when nothing was added yet, or when that list is no longer available
   lastUsedListId: string | null
 }

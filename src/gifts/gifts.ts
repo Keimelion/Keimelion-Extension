@@ -7,10 +7,22 @@ import {
 import { CONTRIBUTOR_ROLE_VALUES, ErrorCode, InviteStatuses } from '@keimelion/sdk/enums'
 import type { ListUserRole } from '@keimelion/sdk/enums'
 import { PAGINATION_MAX_LIMIT, listItemAlreadyExistsMetadataSchema } from '@keimelion/sdk/schemas'
-import type { ListsAddProductRequestParsed, ListsListEntryParsed } from '@keimelion/sdk/schemas'
+import type {
+  ListDetailParsed,
+  ListsAddProductRequestParsed,
+  ListsCreateRequestParsed,
+  ListsListEntryParsed,
+} from '@keimelion/sdk/schemas'
 import { apiHttpClient } from '@/api/api-http-client'
 import { readSession } from '@/auth/auth-store'
-import type { AddedGift, ExistingListItem, GiftResult, ListOptions } from './gift-results'
+import type {
+  AddedGift,
+  ExistingListItem,
+  GiftResult,
+  ListOption,
+  ListOptions,
+  OccasionOption,
+} from './gift-results'
 import { readLastUsedListId, saveLastUsedListId } from './last-used-list'
 
 // Background only: these calls carry the access token.
@@ -24,9 +36,9 @@ const CONTRIBUTOR_ROLES: readonly ListUserRole[] = CONTRIBUTOR_ROLE_VALUES
 // The lists the user may add to, the most recently updated first.
 export function getListOptions(): Promise<GiftResult<ListOptions>> {
   return toGiftResult(async () => {
-    const [entries, slugByOccasionId, lastUsedListId, session] = await Promise.all([
+    const [entries, occasions, lastUsedListId, session] = await Promise.all([
       fetchAllLists(),
-      fetchOccasionSlugs(),
+      fetchOccasions(),
       readLastUsedListId(),
       readSession(),
     ])
@@ -34,15 +46,20 @@ export function getListOptions(): Promise<GiftResult<ListOptions>> {
     const lists = entries
       .filter((entry) => canContribute(entry, userId))
       .map((entry) => ({
-        id: entry.id,
-        title: entry.title,
-        eventDate: entry.eventDate,
+        ...toListSummary(entry, occasions),
         itemCount: entry.itemCount,
-        occasionSlug: slugByOccasionId.get(entry.occasionTypeId ?? '') ?? null,
         isOwned: entry.owner?.id === userId,
       }))
     const isLastUsedAvailable = lists.some((list) => list.id === lastUsedListId)
-    return { lists, lastUsedListId: isLastUsedAvailable ? lastUsedListId : null }
+    return { lists, occasions, lastUsedListId: isLastUsedAvailable ? lastUsedListId : null }
+  })
+}
+
+// A new list is private until it is shared from the web app.
+export function createList(input: ListsCreateRequestParsed): Promise<GiftResult<ListOption>> {
+  return toGiftResult(async () => {
+    const [{ list }, occasions] = await Promise.all([listsClient.create(input), fetchOccasions()])
+    return { ...toListSummary(list, occasions), itemCount: 0, isOwned: true }
   })
 }
 
@@ -84,13 +101,25 @@ async function fetchAllLists(page = 1): Promise<ListsListEntryParsed[]> {
   return [...items, ...(await fetchAllLists(page + 1))]
 }
 
-// Only decorates the picker: without it, lists show the default paper.
-async function fetchOccasionSlugs(): Promise<ReadonlyMap<string, string>> {
+// Optional everywhere: without them, lists show the default paper and are created without one.
+async function fetchOccasions(): Promise<OccasionOption[]> {
   try {
     const occasionTypes = await occasionTypesClient.list()
-    return new Map(occasionTypes.map(({ id, slug }) => [id, slug]))
+    return occasionTypes.map(({ id, slug, label }) => ({ id, slug, label }))
   } catch {
-    return new Map()
+    return []
+  }
+}
+
+function toListSummary(
+  list: ListDetailParsed,
+  occasions: OccasionOption[],
+): Pick<ListOption, 'id' | 'title' | 'eventDate' | 'occasionSlug'> {
+  return {
+    id: list.id,
+    title: list.title,
+    eventDate: list.eventDate,
+    occasionSlug: occasions.find(({ id }) => id === list.occasionTypeId)?.slug ?? null,
   }
 }
 

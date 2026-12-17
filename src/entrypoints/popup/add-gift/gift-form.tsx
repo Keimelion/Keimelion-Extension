@@ -1,23 +1,24 @@
 import { useState } from 'react'
-import { ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import { MAX_CREATOR_NOTE_LENGTH, MAX_QUANTITY_DESIRED } from '@keimelion/sdk/schemas'
-import { BookmarkIcon, BowIcon, EditIcon, LockIcon } from '@/components/icons'
+import type { ListsCreateRequestParsed } from '@keimelion/sdk/schemas'
+import { BookmarkIcon, BowIcon, EditIcon } from '@/components/icons'
 import { COMPACT_FIELD_CLASS_NAME } from '@/components/popup/field-sizes'
-import { PopupAlert } from '@/components/popup/popup-alert'
 import { PopupBody, PopupFooter } from '@/components/popup/popup-shell'
 import { WebAppLink } from '@/components/popup/web-app-link'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Stepper } from '@/components/shared/stepper'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { requestAddGift, requestSetQuantity } from '@/gifts/gift-messages'
+import { requestAddGift, requestCreateList, requestSetQuantity } from '@/gifts/gift-messages'
 import type { ExistingListItem, GiftFailure, ListOption, ListOptions } from '@/gifts/gift-results'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { cn } from '@/lib/utils'
 import { buildListPath } from '@/lib/web-app'
 import type { ProductDraft } from '@/product/product-draft'
+import { FormAlertMessage, isOffline } from './form-alert'
+import type { FormAlert } from './form-alert'
 import { GiftAddedScreen } from './gift-added-screen'
 import type { SavedGift } from './gift-added-screen'
 import { GiftFields } from './gift-fields'
@@ -32,6 +33,7 @@ import {
 } from './gift-values'
 import type { GiftValues } from './gift-values'
 import { ListPicker } from './list-picker'
+import { NewListScreen } from './new-list-screen'
 import { NoListScreen } from './no-list-screen'
 
 interface GiftFormProps {
@@ -39,12 +41,6 @@ interface GiftFormProps {
   draft: ProductDraft | null
   options: ListOptions
   onSessionLost: () => Promise<void>
-}
-
-interface FormAlert {
-  // Names the list the user lost access to, null for any other failure
-  lostListTitle: string | null
-  errorCode: string
 }
 
 export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): React.JSX.Element {
@@ -59,13 +55,30 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
   const [listId, setListId] = useState(options.lastUsedListId)
   const [lastUsedListId, setLastUsedListId] = useState(options.lastUsedListId)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const [isNewListOpen, setIsNewListOpen] = useState(false)
   const [isSending, setIsSending] = useState(false)
   const [alert, setAlert] = useState<FormAlert | null>(null)
   const [existingItem, setExistingItem] = useState<ExistingListItem | null>(null)
   const [savedGift, setSavedGift] = useState<SavedGift | null>(null)
 
   const selectedList = lists.find((list) => list.id === listId) ?? lists[0]
-  if (selectedList === undefined) return <NoListScreen values={values} />
+
+  if (isNewListOpen) {
+    // Without a list, the form was not shown yet: what was read badly is checked there first
+    const isGiftChecked = isComplete || selectedList !== undefined
+    const isGiftReady = isGiftChecked && buildGiftRequest(values).isValid
+    return (
+      <NewListScreen
+        occasions={options.occasions}
+        isGiftAdded={isGiftReady}
+        onBack={() => {
+          setIsNewListOpen(false)
+        }}
+        onCreate={(list) => createList(list, isGiftReady)}
+      />
+    )
+  }
+  if (selectedList === undefined) return <NoListScreen values={values} onCreateList={openNewList} />
 
   function change(nextValues: Partial<GiftValues>): void {
     setValues((current) => ({ ...current, ...nextValues }))
@@ -79,6 +92,29 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
     setIsPickerOpen(false)
     setAlert(null)
     setExistingItem(null)
+  }
+
+  function openNewList(): void {
+    setIsPickerOpen(false)
+    setIsNewListOpen(true)
+  }
+
+  // Once created, the list is selected whatever happens next: a failed add is retried in the form.
+  async function createList(
+    input: ListsCreateRequestParsed,
+    isGiftReady: boolean,
+  ): Promise<GiftFailure | null> {
+    const result = await requestCreateList(input)
+    if (!result.isSuccess) {
+      if (result.failure.errorCode === ErrorCode.UNAUTHORIZED) void onSessionLost()
+      return result.failure
+    }
+    const list = result.data
+    setLists((current) => [list, ...current])
+    selectList(list.id)
+    setIsNewListOpen(false)
+    if (isGiftReady) void add(list)
+    return null
   }
 
   async function add(list: ListOption): Promise<void> {
@@ -241,6 +277,7 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
             isDisabled={isSending}
             onOpenChange={setIsPickerOpen}
             onSelect={selectList}
+            onCreateList={openNewList}
           />
           {existingItem === null ? (
             <NoteAndQuantity
@@ -338,33 +375,4 @@ function NoteAndQuantity({
       </div>
     </>
   )
-}
-
-interface FormAlertMessageProps {
-  alert: FormAlert
-}
-
-function FormAlertMessage({ alert }: FormAlertMessageProps): React.JSX.Element {
-  const t = useTranslate()
-  if (alert.lostListTitle !== null) {
-    return (
-      <PopupAlert
-        icon={LockIcon}
-        title={t('gift.not_editable_title', { list: alert.lostListTitle })}
-      >
-        {t('gift.not_editable')}
-      </PopupAlert>
-    )
-  }
-  if (isOffline(alert.errorCode)) {
-    return <PopupAlert title={t('gift.offline_title')}>{t('gift.offline')}</PopupAlert>
-  }
-  if (alert.errorCode === ErrorCode.RATE_LIMIT_EXCEEDED) {
-    return <PopupAlert>{t('gift.rate_limited')}</PopupAlert>
-  }
-  return <PopupAlert>{t('error.unexpected')}</PopupAlert>
-}
-
-function isOffline(errorCode: string): boolean {
-  return errorCode === ClientErrorCode.NETWORK_ERROR || errorCode === ClientErrorCode.TIMEOUT
 }

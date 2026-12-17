@@ -47,7 +47,10 @@ describe('App', () => {
     vi.mocked(readActiveTabProduct).mockReset().mockResolvedValue(null)
     vi.mocked(requestLists)
       .mockReset()
-      .mockResolvedValue({ isSuccess: true, data: { lists: [], lastUsedListId: null } })
+      .mockResolvedValue({
+        isSuccess: true,
+        data: { lists: [], occasions: [], lastUsedListId: null },
+      })
   })
 
   it('signs in from the form', async () => {

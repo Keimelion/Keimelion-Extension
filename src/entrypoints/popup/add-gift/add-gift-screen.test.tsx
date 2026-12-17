@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import {
   requestAddGift,
+  requestCreateList,
   requestLists,
   requestRemoveGift,
   requestSetQuantity,
 } from '@/gifts/gift-messages'
-import type { GiftFailure, GiftResult, ListOption } from '@/gifts/gift-results'
+import type { GiftFailure, GiftResult, ListOption, OccasionOption } from '@/gifts/gift-results'
 import { readActiveTabProduct } from '@/product/read-active-tab'
 import type { ProductDraft } from '@/product/product-draft'
 import { renderWithIntl } from '@/test/test-utils'
@@ -18,6 +19,7 @@ import { AddGiftScreen } from './add-gift-screen'
 vi.mock('@/gifts/gift-messages', () => ({
   requestLists: vi.fn(),
   requestAddGift: vi.fn(),
+  requestCreateList: vi.fn(),
   requestSetQuantity: vi.fn(),
   requestRemoveGift: vi.fn(),
 }))
@@ -44,6 +46,27 @@ const BIRTH: ListOption = {
   isOwned: false,
 }
 
+const NEW_LIST: ListOption = {
+  id: '33333333-3333-4333-8333-333333333333',
+  title: 'Kim is 40',
+  eventDate: '2027-03-03',
+  itemCount: 0,
+  occasionSlug: 'birthday',
+  isOwned: true,
+}
+
+const BIRTHDAY: OccasionOption = {
+  id: '44444444-4444-4444-8444-444444444444',
+  slug: 'birthday',
+  label: 'Birthday',
+}
+
+const RETIREMENT: OccasionOption = {
+  id: '66666666-6666-4666-8666-666666666666',
+  slug: 'retirement',
+  label: 'Retirement',
+}
+
 const LAMP: ProductDraft = {
   name: 'Arc table lamp',
   imageUrl: null,
@@ -68,7 +91,10 @@ function refuse(failure: Partial<GiftFailure>): GiftResult<never> {
 }
 
 function serveLists(lists: ListOption[], lastUsedListId: string | null = null): void {
-  vi.mocked(requestLists).mockResolvedValue({ isSuccess: true, data: { lists, lastUsedListId } })
+  vi.mocked(requestLists).mockResolvedValue({
+    isSuccess: true,
+    data: { lists, occasions: [BIRTHDAY, RETIREMENT], lastUsedListId },
+  })
 }
 
 function renderScreen(): void {
@@ -234,15 +260,130 @@ describe('AddGiftScreen', () => {
     )
   })
 
-  it('links to the web app when there is no list yet', async () => {
-    serveLists([])
-    renderScreen()
+  describe('creating a list', () => {
+    beforeEach(() => {
+      vi.mocked(requestCreateList).mockResolvedValue({ isSuccess: true, data: NEW_LIST })
+    })
 
-    expect(await screen.findByRole('link', { name: /Create my first list/ })).toHaveAttribute(
-      'href',
-      'https://app.test/lists/new',
-    )
-    expect(screen.getByRole('heading', { name: 'Arc table lamp' })).toBeInTheDocument()
+    async function openNewList(): Promise<void> {
+      await clickButton(/Léa & Axel.*18 gifts/)
+      await clickButton('New list')
+    }
+
+    it('creates it from the picker and adds the edited gift to it', async () => {
+      renderScreen()
+      await userEvent.type(await screen.findByLabelText('A note for your guests'), 'for the lounge')
+      await openNewList()
+
+      await userEvent.type(screen.getByLabelText(/^List name/), ' Kim is 40 ')
+      expect(screen.getByRole('radio', { name: 'Retirement' })).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('radio', { name: 'Birthday' }))
+      fireEvent.change(screen.getByLabelText(/^Date/), { target: { value: '2027-03-03' } })
+      await clickButton('Create and add the gift')
+
+      expect(requestCreateList).toHaveBeenCalledWith({
+        title: 'Kim is 40',
+        occasionTypeId: BIRTHDAY.id,
+        eventDate: '2027-03-03',
+      })
+      expect(requestAddGift).toHaveBeenCalledWith(
+        NEW_LIST.id,
+        expect.objectContaining({ name: 'Arc table lamp', creatorNote: 'for the lounge' }),
+      )
+      expect(await screen.findByText('on the list!')).toBeInTheDocument()
+    })
+
+    it('keeps and selects the list when the gift could not be added', async () => {
+      vi.mocked(requestAddGift).mockResolvedValueOnce(
+        refuse({ errorCode: ClientErrorCode.NETWORK_ERROR }),
+      )
+      renderScreen()
+      await openNewList()
+      await userEvent.type(screen.getByLabelText(/^List name/), 'Kim is 40')
+      await clickButton('Create and add the gift')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('No connection.')
+      expect(screen.getByRole('button', { name: /Kim is 40/ })).toBeInTheDocument()
+      await clickButton('Try again')
+
+      expect(requestCreateList).toHaveBeenCalledOnce()
+      expect(requestAddGift).toHaveBeenLastCalledWith(NEW_LIST.id, expect.anything())
+      expect(await screen.findByText('on the list!')).toBeInTheDocument()
+    })
+
+    it('goes back to the gift with its edits', async () => {
+      renderScreen()
+      await userEvent.type(await screen.findByLabelText('A note for your guests'), 'for the lounge')
+      await openNewList()
+      await clickButton('Back to the gift')
+
+      expect(screen.getByLabelText('A note for your guests')).toHaveValue('for the lounge')
+      expect(requestCreateList).not.toHaveBeenCalled()
+    })
+
+    it('asks for a name, and shows the fields the API rejected', async () => {
+      vi.mocked(requestCreateList).mockResolvedValue(
+        refuse({
+          errorCode: ErrorCode.UNPROCESSABLE_ENTITY,
+          rejectedFields: ['occasionTypeId', 'eventDate'],
+        }),
+      )
+      renderScreen()
+      await openNewList()
+
+      await clickButton('Create and add the gift')
+      expect(screen.getByLabelText(/^List name/)).toHaveAccessibleDescription(
+        'Give the list a name',
+      )
+      expect(requestCreateList).not.toHaveBeenCalled()
+
+      await userEvent.type(screen.getByLabelText(/^List name/), 'Kim is 40')
+      await clickButton('Create and add the gift')
+      expect(await screen.findByRole('group', { name: 'Occasion' })).toHaveAccessibleDescription(
+        'This occasion is no longer available, pick another one',
+      )
+      expect(screen.getByLabelText(/^Date/)).toHaveAttribute('aria-invalid', 'true')
+      expect(requestAddGift).not.toHaveBeenCalled()
+    })
+
+    it('keeps what was typed when the list could not be created', async () => {
+      vi.mocked(requestCreateList).mockResolvedValue(
+        refuse({ errorCode: ClientErrorCode.NETWORK_ERROR }),
+      )
+      renderScreen()
+      await openNewList()
+      await userEvent.type(screen.getByLabelText(/^List name/), 'Kim is 40')
+      await clickButton('Create and add the gift')
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('No connection.')
+      expect(screen.getByLabelText(/^List name/)).toHaveValue('Kim is 40')
+    })
+
+    it('creates the first list with the product of the page', async () => {
+      serveLists([])
+      renderScreen()
+
+      await clickButton('Create my first list')
+      await userEvent.type(screen.getByLabelText(/^List name/), 'Kim is 40')
+      await clickButton('Create and add the gift')
+
+      expect(requestAddGift).toHaveBeenCalledWith(NEW_LIST.id, expect.anything())
+      expect(await screen.findByText('on the list!')).toBeInTheDocument()
+    })
+
+    it('creates the first list alone when the product is still to be checked', async () => {
+      serveLists([])
+      vi.mocked(readActiveTabProduct).mockResolvedValue({ ...LAMP, price: null })
+      renderScreen()
+
+      await clickButton('Create my first list')
+      await userEvent.type(screen.getByLabelText(/^List name/), 'Kim is 40')
+      await clickButton('Create the list')
+
+      expect(await screen.findByText('fill in what is missing')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Add to Kim is 40' })).toBeInTheDocument()
+      expect(requestAddGift).not.toHaveBeenCalled()
+    })
   })
 
   it('shows the fields the API rejected', async () => {
