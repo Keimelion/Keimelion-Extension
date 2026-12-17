@@ -3,7 +3,7 @@ import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import type { ListsListEntryInput } from '@keimelion/sdk/schemas'
 import { saveSession } from '@/auth/auth-store'
 import { SESSION_USER, jsonResponse, mockFetch } from '@/test/api-mock'
-import { addGift, getListOptions } from './gifts'
+import { addGift, createList, getListOptions } from './gifts'
 import { readLastUsedListId, saveLastUsedListId } from './last-used-list'
 
 const OWNED_ID = '11111111-1111-4111-8111-111111111111'
@@ -114,8 +114,34 @@ describe('gifts', () => {
 
     expect(result).toMatchObject({
       isSuccess: true,
-      data: { lists: [{ id: OWNED_ID }, { id: EDITOR_ID }], lastUsedListId: null },
+      data: { lists: [{ id: OWNED_ID }, { id: EDITOR_ID }], occasions: [], lastUsedListId: null },
     })
+  })
+
+  it('creates a list and gives it as the picker shows it', async () => {
+    const created = buildEntry(OWNED_ID, { title: 'Kim is 40', occasionTypeId: OCCASION_ID })
+    const fetchMock = mockFetch().mockImplementation((url) =>
+      Promise.resolve(
+        new URL(url).pathname.endsWith('/occasion-types')
+          ? jsonResponse([{ id: OCCASION_ID, slug: 'wedding', label: 'Wedding', emoji: null }])
+          : jsonResponse({ list: created }, HttpStatus.CREATED),
+      ),
+    )
+
+    const result = await createList({ title: 'Kim is 40', occasionTypeId: OCCASION_ID })
+
+    expect(result).toEqual({
+      isSuccess: true,
+      data: {
+        id: OWNED_ID,
+        title: 'Kim is 40',
+        eventDate: null,
+        itemCount: 0,
+        occasionSlug: 'wedding',
+        isOwned: true,
+      },
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
   it('gives the existing item of a product already in the list', async () => {

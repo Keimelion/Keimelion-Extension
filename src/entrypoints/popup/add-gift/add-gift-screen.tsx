@@ -7,8 +7,6 @@ import { useLists } from '@/gifts/use-lists'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { PageReadStatuses, useActiveTabProduct } from '@/product/use-active-tab-product'
 import { GiftForm } from './gift-form'
-import { toGiftValues } from './gift-values'
-import { NoListScreen } from './no-list-screen'
 import { NotProductScreen } from './not-product-screen'
 import { ReadingScreen } from './reading-screen'
 
@@ -56,6 +54,5 @@ export function AddGiftScreen({ onSessionLost }: AddGiftScreenProps): React.JSX.
     )
   }
   const draft = pageRead.status === PageReadStatuses.READ ? pageRead.draft : null
-  if (result.data.lists.length === 0) return <NoListScreen values={toGiftValues(draft)} />
   return <GiftForm draft={draft} options={result.data} onSessionLost={onSessionLost} />
 }

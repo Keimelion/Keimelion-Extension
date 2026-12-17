@@ -1,12 +1,17 @@
 import { ClientErrorCode } from '@keimelion/sdk/client'
-import { listsAddProductRequestSchema, quantityDesiredSchema } from '@keimelion/sdk/schemas'
-import type { ListsAddProductRequestInput } from '@keimelion/sdk/schemas'
+import {
+  listsAddProductRequestSchema,
+  listsCreateRequestSchema,
+  quantityDesiredSchema,
+} from '@keimelion/sdk/schemas'
+import type { ListsAddProductRequestInput, ListsCreateRequestInput } from '@keimelion/sdk/schemas'
 import { browser } from 'wxt/browser'
 import { z } from 'zod'
-import type { AddedGift, GiftResult, ListOptions } from './gift-results'
+import type { AddedGift, GiftResult, ListOption, ListOptions } from './gift-results'
 
 export const GiftMessageTypes = {
   GET_LISTS: 'gifts/get-lists',
+  CREATE_LIST: 'gifts/create-list',
   ADD: 'gifts/add',
   SET_QUANTITY: 'gifts/set-quantity',
   REMOVE: 'gifts/remove',
@@ -14,6 +19,7 @@ export const GiftMessageTypes = {
 
 export const giftMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal(GiftMessageTypes.GET_LISTS) }),
+  z.object({ type: z.literal(GiftMessageTypes.CREATE_LIST), list: listsCreateRequestSchema }),
   z.object({
     type: z.literal(GiftMessageTypes.ADD),
     listId: z.guid(),
@@ -33,6 +39,10 @@ export type GiftMessage = z.output<typeof giftMessageSchema>
 
 export function requestLists(): Promise<GiftResult<ListOptions>> {
   return sendGiftRequest({ type: GiftMessageTypes.GET_LISTS })
+}
+
+export function requestCreateList(list: ListsCreateRequestInput): Promise<GiftResult<ListOption>> {
+  return sendGiftRequest({ type: GiftMessageTypes.CREATE_LIST, list })
 }
 
 export function requestAddGift(

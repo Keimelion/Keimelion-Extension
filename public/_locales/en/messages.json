@@ -183,7 +183,7 @@
     "message": "no list yet?"
   },
   "gift__no_list_hint": {
-    "message": "Create one on Keimêlion, then click the bow again on this page."
+    "message": "Create one here, without leaving the shop."
   },
   "gift__create_first_list": {
     "message": "Create my first list"
@@ -202,6 +202,54 @@
   },
   "gift__rate_limited": {
     "message": "Too many additions in a row. Wait a minute, then try again."
+  },
+  "new_list__back": {
+    "message": "Back to the gift"
+  },
+  "new_list__hint": {
+    "message": "Created as private; you can complete and share it from Keimêlion."
+  },
+  "new_list__name_label": {
+    "message": "List name"
+  },
+  "new_list__name_invalid": {
+    "message": "Give the list a name"
+  },
+  "new_list__occasion_label": {
+    "message": "Occasion"
+  },
+  "new_list__occasion_invalid": {
+    "message": "This occasion is no longer available, pick another one"
+  },
+  "new_list__date_label": {
+    "message": "Date · optional"
+  },
+  "new_list__date_invalid": {
+    "message": "Enter a full date between 2000 and 2100"
+  },
+  "new_list__submit": {
+    "message": "Create the list"
+  },
+  "new_list__submit_with_gift": {
+    "message": "Create and add the gift"
+  },
+  "new_list__submitting": {
+    "message": "Creating…"
+  },
+  "occasion__wedding": {
+    "message": "Wedding"
+  },
+  "occasion__birth": {
+    "message": "Birth"
+  },
+  "occasion__first_home": {
+    "message": "First home"
+  },
+  "occasion__birthday": {
+    "message": "Birthday"
+  },
+  "occasion__other": {
+    "message": "Other"
   },
   "login__kicker": {
     "message": "one click, and it's on the list"

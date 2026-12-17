@@ -6,7 +6,6 @@ export const WebAppPaths = {
   TERMS_OF_USE: '/legal#terms',
   PRIVACY: '/legal#privacy',
   LISTS: '/lists',
-  NEW_LIST: '/lists/new',
 } as const
 
 export type WebAppPath =

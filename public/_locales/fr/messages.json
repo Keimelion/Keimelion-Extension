@@ -183,7 +183,7 @@
     "message": "pas encore de liste ?"
   },
   "gift__no_list_hint": {
-    "message": "Créez-en une sur Keimêlion, puis cliquez à nouveau sur le nœud depuis cette page."
+    "message": "Créez-en une ici, sans quitter la boutique."
   },
   "gift__create_first_list": {
     "message": "Créer ma première liste"
@@ -202,6 +202,54 @@
   },
   "gift__rate_limited": {
     "message": "Trop d'ajouts d'affilée. Patientez une minute, puis réessayez."
+  },
+  "new_list__back": {
+    "message": "Revenir au cadeau"
+  },
+  "new_list__hint": {
+    "message": "Créée en privé ; vous pourrez la compléter et la partager depuis Keimêlion."
+  },
+  "new_list__name_label": {
+    "message": "Nom de la liste"
+  },
+  "new_list__name_invalid": {
+    "message": "Donnez un nom à la liste"
+  },
+  "new_list__occasion_label": {
+    "message": "Occasion"
+  },
+  "new_list__occasion_invalid": {
+    "message": "Cette occasion n'est plus disponible, choisissez-en une autre"
+  },
+  "new_list__date_label": {
+    "message": "Date · facultatif"
+  },
+  "new_list__date_invalid": {
+    "message": "Saisissez une date complète entre 2000 et 2100"
+  },
+  "new_list__submit": {
+    "message": "Créer la liste"
+  },
+  "new_list__submit_with_gift": {
+    "message": "Créer et y ajouter le cadeau"
+  },
+  "new_list__submitting": {
+    "message": "Création…"
+  },
+  "occasion__wedding": {
+    "message": "Mariage"
+  },
+  "occasion__birth": {
+    "message": "Naissance"
+  },
+  "occasion__first_home": {
+    "message": "Premier appart"
+  },
+  "occasion__birthday": {
+    "message": "Anniversaire"
+  },
+  "occasion__other": {
+    "message": "Autre"
   },
   "login__kicker": {
     "message": "un clic, et c'est dans la liste"
