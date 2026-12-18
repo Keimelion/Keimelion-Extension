@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { LOCALES } from '@keimelion/sdk/enums'
+import { chooseAccountLocale } from '@/account/account-locale'
 import type { SessionUser } from '@/auth/auth-store'
 import {
   CheckIcon,
@@ -20,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { LOCALE_NATIVE_NAMES, chooseLocale, useLocale } from '@/lib/i18n/locale'
+import { LOCALE_NATIVE_NAMES, useLocale } from '@/lib/i18n/locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { chooseThemeSetting, useThemeSetting } from '@/lib/theme/theme'
 import { THEME_LABEL_IDS, THEME_SETTINGS } from '@/lib/theme/theme-settings'
@@ -118,7 +119,7 @@ function SettingItems(): React.JSX.Element {
           id: option,
           label: LOCALE_NATIVE_NAMES[option],
           isSelected: option === locale,
-          onSelect: () => chooseLocale(option),
+          onSelect: () => chooseAccountLocale(option),
         }))}
       />
       <SettingItem

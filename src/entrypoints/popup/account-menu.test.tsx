@@ -4,10 +4,16 @@ import { userEvent } from '@testing-library/user-event'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { storage } from 'wxt/utils/storage'
 import frMessages from '../../../public/_locales/fr/messages.json'
+import { requestSaveAccountLocale } from '@/account/account-messages'
 import { restoreThemeSetting } from '@/lib/theme/theme'
 import { SESSION_USER } from '@/test/api-mock'
 import { renderWithIntl } from '@/test/test-utils'
 import { AccountMenu } from './account-menu'
+
+vi.mock('@/account/account-messages', () => ({
+  requestAccountLocale: vi.fn(),
+  requestSaveAccountLocale: vi.fn(),
+}))
 
 const onLogout = vi.fn<() => Promise<void>>()
 
@@ -19,6 +25,7 @@ async function openMenu(username: string | null = 'jane'): Promise<void> {
 describe('AccountMenu', () => {
   beforeEach(async () => {
     onLogout.mockReset().mockResolvedValue(undefined)
+    vi.mocked(requestSaveAccountLocale).mockReset().mockResolvedValue(true)
     vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((path) => path)
     vi.stubGlobal(
       'fetch',
@@ -67,7 +74,7 @@ describe('AccountMenu', () => {
     })
   })
 
-  it('switches the texts to the chosen language at once and keeps it', async () => {
+  it('switches the texts to the chosen language at once, keeps it and saves it in the account', async () => {
     await openMenu()
 
     await userEvent.click(screen.getByRole('menuitem', { name: 'Language English' }))
@@ -79,6 +86,7 @@ describe('AccountMenu', () => {
     await waitFor(async () => {
       expect(await storage.getItem('local:locale')).toBe('fr')
     })
+    expect(requestSaveAccountLocale).toHaveBeenCalledWith('fr')
   })
 
   it('logs out', async () => {
