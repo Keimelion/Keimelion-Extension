@@ -17,7 +17,7 @@ export function GiftPreview({ values, onEdit }: GiftPreviewProps): React.JSX.Ele
   const shop = readShopDomain(values.sourceUrl)
   return (
     <div className="flex items-center gap-3">
-      <GiftImage url={values.imageUrl} />
+      <GiftImage url={values.photo ?? values.imageUrl} />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <h1 className="line-clamp-2 font-sans text-base leading-5 font-bold tracking-normal break-words">
           {values.name}

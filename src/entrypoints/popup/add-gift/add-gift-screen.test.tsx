@@ -127,13 +127,17 @@ describe('AddGiftScreen', () => {
     expect(screen.getByText('no date · 1 gift · shared with you · last used')).toBeInTheDocument()
     await clickButton('Add to Fête de Nour')
 
-    expect(requestAddGift).toHaveBeenCalledWith(BIRTH.id, {
-      name: 'Arc table lamp',
-      price: '89.00',
-      currency: 'EUR',
-      sourceUrl: LAMP.sourceUrl,
-      quantityDesired: 1,
-    })
+    expect(requestAddGift).toHaveBeenCalledWith(
+      BIRTH.id,
+      {
+        name: 'Arc table lamp',
+        price: '89.00',
+        currency: 'EUR',
+        sourceUrl: LAMP.sourceUrl,
+        quantityDesired: 1,
+      },
+      null,
+    )
     expect(await screen.findByText('on the list!')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Open the list/ })).toHaveAttribute(
       'href',
@@ -171,6 +175,7 @@ describe('AddGiftScreen', () => {
         creatorNote: 'for the lounge',
         quantityDesired: 2,
       }),
+      null,
     )
   })
 
@@ -257,6 +262,7 @@ describe('AddGiftScreen', () => {
     expect(requestAddGift).toHaveBeenCalledWith(
       WEDDING.id,
       expect.objectContaining({ name: 'A lamp' }),
+      null,
     )
   })
 
@@ -289,6 +295,7 @@ describe('AddGiftScreen', () => {
       expect(requestAddGift).toHaveBeenCalledWith(
         NEW_LIST.id,
         expect.objectContaining({ name: 'Arc table lamp', creatorNote: 'for the lounge' }),
+        null,
       )
       expect(await screen.findByText('on the list!')).toBeInTheDocument()
     })
@@ -307,7 +314,7 @@ describe('AddGiftScreen', () => {
       await clickButton('Try again')
 
       expect(requestCreateList).toHaveBeenCalledOnce()
-      expect(requestAddGift).toHaveBeenLastCalledWith(NEW_LIST.id, expect.anything())
+      expect(requestAddGift).toHaveBeenLastCalledWith(NEW_LIST.id, expect.anything(), null)
       expect(await screen.findByText('on the list!')).toBeInTheDocument()
     })
 
@@ -367,7 +374,7 @@ describe('AddGiftScreen', () => {
       await userEvent.type(screen.getByLabelText(/^List name/), 'Kim is 40')
       await clickButton('Create and add the gift')
 
-      expect(requestAddGift).toHaveBeenCalledWith(NEW_LIST.id, expect.anything())
+      expect(requestAddGift).toHaveBeenCalledWith(NEW_LIST.id, expect.anything(), null)
       expect(await screen.findByText('on the list!')).toBeInTheDocument()
     })
 
@@ -383,6 +390,73 @@ describe('AddGiftScreen', () => {
       expect(await screen.findByText('fill in what is missing')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Add to Kim is 40' })).toBeInTheDocument()
       expect(requestAddGift).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('photo', () => {
+    const PNG = new File([new Uint8Array([1, 2, 3])], 'lamp.png', { type: 'image/png' })
+
+    async function openUnreadPage(): Promise<void> {
+      vi.mocked(readActiveTabProduct).mockResolvedValue({ ...LAMP, price: null })
+      renderScreen()
+      await screen.findByRole('button', { name: 'Add a photo' })
+    }
+
+    function photoInput(): HTMLInputElement {
+      const input = document.querySelector('input[type=file]')
+      if (!(input instanceof HTMLInputElement)) throw new Error('No file input')
+      return input
+    }
+
+    it('sends the photo picked when the page gave none, and lets it be removed', async () => {
+      await openUnreadPage()
+
+      await userEvent.upload(photoInput(), PNG)
+      expect(await screen.findByRole('button', { name: 'Remove the image' })).toBeInTheDocument()
+      await clickButton('Add to Léa & Axel')
+
+      const [listId, product, photo] = vi.mocked(requestAddGift).mock.calls[0] ?? []
+      expect(listId).toBe(WEDDING.id)
+      expect(product?.imageUrl).toBeUndefined()
+      expect(photo).toBe('data:image/png;base64,AQID')
+    })
+
+    it('takes a photo dropped on the tile', async () => {
+      await openUnreadPage()
+
+      fireEvent.drop(screen.getByRole('button', { name: 'Add a photo' }), {
+        dataTransfer: { files: [PNG] },
+      })
+
+      expect(await screen.findByRole('button', { name: 'Remove the image' })).toBeInTheDocument()
+    })
+
+    it.each([
+      [new File(['gif'], 'lamp.gif', { type: 'image/gif' }), 'Use a JPG, PNG or WebP photo.'],
+      [
+        new File([new Uint8Array(10_000_001)], 'lamp.jpg', { type: 'image/jpeg' }),
+        'This photo is over 10 MB. Pick a lighter one.',
+      ],
+    ])('refuses %s before sending it', async (file, message) => {
+      await openUnreadPage()
+
+      await userEvent.upload(photoInput(), file, { applyAccept: false })
+
+      expect(screen.getByRole('button', { name: 'Add a photo' })).toHaveAccessibleDescription(
+        message,
+      )
+    })
+
+    it('shows under the tile a photo the API refused', async () => {
+      vi.mocked(requestAddGift).mockResolvedValue(refuse({ errorCode: ErrorCode.INVALID_IMAGE }))
+      await openUnreadPage()
+      await userEvent.upload(photoInput(), PNG)
+
+      await clickButton('Add to Léa & Axel')
+
+      expect(
+        await screen.findByRole('button', { name: 'Add a photo' }),
+      ).toHaveAccessibleDescription("This photo can't be read. Try another one.")
     })
   })
 
@@ -423,6 +497,7 @@ describe('AddGiftScreen', () => {
     expect(requestAddGift).toHaveBeenLastCalledWith(
       WEDDING.id,
       expect.objectContaining({ creatorNote: 'for the lounge' }),
+      null,
     )
     expect(await screen.findByText('on the list!')).toBeInTheDocument()
   })

@@ -8,28 +8,46 @@ import type { MessageId } from '@/lib/i18n/messages'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { cn } from '@/lib/utils'
 import { GiftImage } from './gift-image'
+import { PhotoTile } from './photo-tile'
 import type { GiftErrors, GiftValues } from './gift-values'
 
 interface GiftFieldsProps {
   values: GiftValues
   errors: GiftErrors
   onChange: (change: Partial<GiftValues>) => void
+  onPhotoProblem: (error: MessageId) => void
 }
 
-export function GiftFields({ values, errors, onChange }: GiftFieldsProps): React.JSX.Element {
+export function GiftFields({
+  values,
+  errors,
+  onChange,
+  onPhotoProblem,
+}: GiftFieldsProps): React.JSX.Element {
   const t = useTranslate()
+  const shownImage = values.photo ?? values.imageUrl
   const describe = (error: MessageId | null): string | null => (error === null ? null : t(error))
   return (
     <>
       <div className="flex items-start gap-3">
         <div className="flex flex-col items-center gap-1">
-          <GiftImage url={values.imageUrl} />
-          {values.imageUrl === null ? null : (
+          {shownImage === null ? (
+            <PhotoTile
+              error={describe(errors.photo)}
+              onPick={(photo) => {
+                onChange({ photo })
+              }}
+              onProblem={onPhotoProblem}
+            />
+          ) : (
+            <GiftImage url={shownImage} />
+          )}
+          {shownImage === null ? null : (
             <button
               type="button"
               className="max-w-24 cursor-pointer rounded-sm text-xs font-semibold text-muted-foreground outline-none focus-ring hover:underline"
               onClick={() => {
-                onChange({ imageUrl: null })
+                onChange({ imageUrl: null, photo: null })
               }}
             >
               {t('gift.remove_image')}

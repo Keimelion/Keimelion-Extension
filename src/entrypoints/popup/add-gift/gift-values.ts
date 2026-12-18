@@ -2,6 +2,9 @@ import { DEFAULT_SOURCE_CURRENCY, scrapedPriceSchema } from '@keimelion/sdk/sche
 import { listsAddProductRequestSchema } from '@keimelion/sdk/schemas'
 import type { ListsAddProductRequestParsed } from '@keimelion/sdk/schemas'
 import type { MessageId } from '@/lib/i18n/messages'
+import { ErrorCode } from '@keimelion/sdk/enums'
+import { PhotoProblems } from '@/gifts/gift-photo'
+import type { PhotoProblem } from '@/gifts/gift-photo'
 import type { ProductDraft } from '@/product/product-draft'
 
 // What the user edits, as typed. Checked with the SDK add-product schema when it is sent.
@@ -11,19 +14,28 @@ export interface GiftValues {
   currency: string
   sourceUrl: string
   imageUrl: string | null
+  // A data URL picked by the user, only when the page gave no image
+  photo: string | null
   gtin: string | null
   note: string
   quantity: number
 }
 
 export interface GiftErrors {
+  photo: MessageId | null
   name: MessageId | null
   price: MessageId | null
   sourceUrl: MessageId | null
   note: MessageId | null
 }
 
-export const NO_GIFT_ERRORS: GiftErrors = { name: null, price: null, sourceUrl: null, note: null }
+export const NO_GIFT_ERRORS: GiftErrors = {
+  photo: null,
+  name: null,
+  price: null,
+  sourceUrl: null,
+  note: null,
+}
 
 export type GiftRequestResult =
   { isValid: true; product: ListsAddProductRequestParsed } | { isValid: false; errors: GiftErrors }
@@ -35,6 +47,7 @@ export function toGiftValues(draft: ProductDraft | null): GiftValues {
     currency: draft?.currency ?? DEFAULT_SOURCE_CURRENCY,
     sourceUrl: draft?.sourceUrl ?? '',
     imageUrl: draft?.imageUrl ?? null,
+    photo: null,
     gtin: draft?.gtin ?? null,
     note: '',
     quantity: 1,
@@ -56,7 +69,7 @@ export function buildGiftRequest(values: GiftValues): GiftRequestResult {
     price: price.data,
     currency: values.currency,
     sourceUrl: blankToUndefined(values.sourceUrl),
-    imageUrl: values.imageUrl ?? undefined,
+    imageUrl: values.photo === null ? (values.imageUrl ?? undefined) : undefined,
     gtin: values.gtin ?? undefined,
     creatorNote: blankToUndefined(values.note),
     quantityDesired: values.quantity,
@@ -72,10 +85,34 @@ export function buildGiftRequest(values: GiftValues): GiftRequestResult {
 // From the fields of the API contract to the messages shown under the inputs.
 export function describeRejectedFields(fields: readonly string[]): GiftErrors {
   return {
+    photo: null,
     name: fields.includes('name') ? 'gift.name_invalid' : null,
     price: fields.includes('price') ? 'gift.price_invalid' : null,
     sourceUrl: fields.includes('sourceUrl') ? 'gift.link_invalid' : null,
     note: fields.includes('creatorNote') ? 'gift.note_invalid' : null,
+  }
+}
+
+const PHOTO_PROBLEM_MESSAGES: Readonly<Record<PhotoProblem, MessageId>> = {
+  [PhotoProblems.INVALID_TYPE]: 'gift.photo_invalid_type',
+  [PhotoProblems.TOO_LARGE]: 'gift.photo_too_large',
+}
+
+export function describePhotoProblem(problem: PhotoProblem): MessageId {
+  return PHOTO_PROBLEM_MESSAGES[problem]
+}
+
+// The API checks the photo again: its refusals show under the photo too.
+export function describePhotoFailure(errorCode: string): MessageId | null {
+  switch (errorCode) {
+    case ErrorCode.INVALID_IMAGE_TYPE:
+      return 'gift.photo_invalid_type'
+    case ErrorCode.PAYLOAD_TOO_LARGE:
+      return 'gift.photo_too_large'
+    case ErrorCode.INVALID_IMAGE:
+      return 'gift.photo_unreadable'
+    default:
+      return null
   }
 }
 

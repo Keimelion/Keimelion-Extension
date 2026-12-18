@@ -33,7 +33,7 @@ function dispatch(message: GiftMessage): Promise<GiftResult<unknown>> {
     case GiftMessageTypes.CREATE_LIST:
       return createList(message.list)
     case GiftMessageTypes.ADD:
-      return addGift(message.listId, message.product)
+      return addGift(message.listId, message.product, message.photo)
     case GiftMessageTypes.SET_QUANTITY:
       return setGiftQuantity(message.listItemId, message.quantityDesired)
     case GiftMessageTypes.REMOVE:

@@ -7,6 +7,7 @@ import {
 import type { ListsAddProductRequestInput, ListsCreateRequestInput } from '@keimelion/sdk/schemas'
 import { browser } from 'wxt/browser'
 import { z } from 'zod'
+import { photoDataUrlSchema } from './gift-photo'
 import type { AddedGift, GiftResult, ListOption, ListOptions } from './gift-results'
 
 export const GiftMessageTypes = {
@@ -24,6 +25,8 @@ export const giftMessageSchema = z.discriminatedUnion('type', [
     type: z.literal(GiftMessageTypes.ADD),
     listId: z.guid(),
     product: listsAddProductRequestSchema,
+    // Never with product.imageUrl: the API takes one or the other
+    photo: photoDataUrlSchema.nullable(),
   }),
   z.object({
     type: z.literal(GiftMessageTypes.SET_QUANTITY),
@@ -48,8 +51,9 @@ export function requestCreateList(list: ListsCreateRequestInput): Promise<GiftRe
 export function requestAddGift(
   listId: string,
   product: ListsAddProductRequestInput,
+  photo: string | null,
 ): Promise<GiftResult<AddedGift>> {
-  return sendGiftRequest({ type: GiftMessageTypes.ADD, listId, product })
+  return sendGiftRequest({ type: GiftMessageTypes.ADD, listId, product, photo })
 }
 
 export function requestSetQuantity(
