@@ -1,7 +1,6 @@
-import { Fragment } from 'react'
+import { Fragment, useSyncExternalStore } from 'react'
 import type { MessageId } from './messages'
-import { formatMessage, toMessageKey } from './messages'
-import { browser } from 'wxt/browser'
+import { chosenMessages, formatMessage, readMessage } from './messages'
 
 type RichChunkRenderer = (chunks: React.ReactNode[]) => React.ReactNode
 
@@ -15,11 +14,12 @@ export type RichTranslateFn = (id: MessageId, values: RichTranslateValues) => Re
 const TAG_PATTERN = /<(\w+)>(.*?)<\/\1>/g
 
 export function useTranslateRich(): RichTranslateFn {
+  useSyncExternalStore(chosenMessages.subscribe, chosenMessages.get)
   return translateRich
 }
 
 export function translateRich(id: MessageId, values: RichTranslateValues): React.ReactNode {
-  return formatRichMessage(browser.i18n.getMessage(toMessageKey(id)), values)
+  return formatRichMessage(readMessage(id), values)
 }
 
 export function formatRichMessage(message: string, values: RichTranslateValues): React.ReactNode {

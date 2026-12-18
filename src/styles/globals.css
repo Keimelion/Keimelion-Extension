@@ -1,6 +1,6 @@
-/* Copied from Keimelion-Web src/app/globals.css, keep in sync.
-   tw-animate-css is left out until a copied component uses its classes (Radix overlays). */
+/* Copied from Keimelion-Web src/app/globals.css, keep in sync. */
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 

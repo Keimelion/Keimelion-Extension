@@ -3,7 +3,6 @@ import type { RegisterRequestInput } from '@keimelion/sdk/schemas'
 import { LockIcon, MailIcon } from '@/components/icons'
 import { PopupAlert } from '@/components/popup/popup-alert'
 import { PopupBody, PopupFooter, PopupShell } from '@/components/popup/popup-shell'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -14,6 +13,7 @@ import { useSession } from '@/auth/use-session'
 import type { Session } from '@/auth/use-session'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
+import { AccountMenu } from './account-menu'
 import { AddGiftScreen } from './add-gift/add-gift-screen'
 import { LoginForm } from './login-form'
 import { SignupForm } from './signup-form'
@@ -24,16 +24,7 @@ export function App(): React.JSX.Element {
 
   return (
     <PopupShell
-      headerAction={
-        user === null ? null : (
-          <div className="flex items-center gap-3">
-            {session.state?.status === SessionStatuses.SIGNED_IN ? (
-              <HeaderLogoutButton onLogout={session.logout} />
-            ) : null}
-            <UserAvatar user={user} />
-          </div>
-        )
-      }
+      headerAction={user === null ? null : <AccountMenu user={user} onLogout={session.logout} />}
     >
       <PopupContent session={session} />
     </PopupShell>
@@ -44,25 +35,6 @@ function readSignedInUser({ state }: Session): SessionUser | null {
   if (state === null || state.status === SessionStatuses.SIGNED_OUT) return null
   if (state.status === SessionStatuses.UNREACHABLE) return null
   return state.user
-}
-
-interface UserAvatarProps {
-  user: SessionUser
-}
-
-function UserAvatar({ user }: UserAvatarProps): React.JSX.Element {
-  const name = displayName(user)
-  return (
-    <Avatar className="size-7" title={name}>
-      <AvatarFallback className="bg-paper-lilac text-xs">
-        {name.charAt(0).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
-  )
-}
-
-function displayName(user: SessionUser): string {
-  return user.username ?? user.email
 }
 
 interface PopupContentProps {
@@ -220,20 +192,6 @@ function RetryButton({ onRetry }: RetryButtonProps): React.JSX.Element {
     <Button className="w-full" onClick={() => void onRetry()}>
       {t('popup.retry')}
     </Button>
-  )
-}
-
-// Until the account menu: the signed-in screen's footer belongs to the gift.
-function HeaderLogoutButton({ onLogout }: LogoutButtonProps): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <button
-      type="button"
-      onClick={() => void onLogout()}
-      className="cursor-pointer rounded-sm text-xs font-semibold text-muted-foreground outline-none focus-ring hover:text-ink"
-    >
-      {t('popup.logout')}
-    </button>
   )
 }
 

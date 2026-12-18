@@ -349,5 +349,26 @@
   },
   "error__unexpected": {
     "message": "Un souci de notre côté. Réessayez."
+  },
+  "common__theme_picker__light": {
+    "message": "Clair"
+  },
+  "common__theme_picker__dark": {
+    "message": "Sombre"
+  },
+  "common__theme_picker__system": {
+    "message": "Système"
+  },
+  "account__menu": {
+    "message": "Compte de {name}"
+  },
+  "account__open_web_app": {
+    "message": "Ouvrir Keimêlion"
+  },
+  "account__language": {
+    "message": "Langue"
+  },
+  "account__theme": {
+    "message": "Thème"
   }
 }

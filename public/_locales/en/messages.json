@@ -349,5 +349,26 @@
   },
   "error__unexpected": {
     "message": "Something went wrong on our side. Please try again."
+  },
+  "common__theme_picker__light": {
+    "message": "Light"
+  },
+  "common__theme_picker__dark": {
+    "message": "Dark"
+  },
+  "common__theme_picker__system": {
+    "message": "System"
+  },
+  "account__menu": {
+    "message": "Account of {name}"
+  },
+  "account__open_web_app": {
+    "message": "Open Keimêlion"
+  },
+  "account__language": {
+    "message": "Language"
+  },
+  "account__theme": {
+    "message": "Theme"
   }
 }

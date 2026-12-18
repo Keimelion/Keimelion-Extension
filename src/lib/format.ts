@@ -1,12 +1,9 @@
+import { readLocale } from '@/lib/i18n/locale'
 import { translate } from '@/lib/i18n/messages'
 
-// The language the messages are shown in, so a date never mixes with another language's text.
-function readLocale(): string {
-  return translate('common.locale')
-}
+// Formats follow the language of the messages, so a date never mixes with another language's text.
 
-// `amount` is a price of the API contract ("1299.99"). A language tag is never invalid here: it
-// comes from the locale files.
+// `amount` is a price of the API contract ("1299.99").
 export function formatPrice(amount: string, currency: string): string {
   return new Intl.NumberFormat(readLocale(), { style: 'currency', currency }).format(Number(amount))
 }
