@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { RegisterRequestInput } from '@keimelion/sdk/schemas'
+import { useAccountLocale } from '@/account/use-account-locale'
 import { LockIcon, MailIcon } from '@/components/icons'
 import { PopupAlert } from '@/components/popup/popup-alert'
 import { PopupBody, PopupFooter, PopupShell } from '@/components/popup/popup-shell'
@@ -21,6 +22,9 @@ import { SignupForm } from './signup-form'
 export function App(): React.JSX.Element {
   const session = useSession()
   const user = readSignedInUser(session)
+  useAccountLocale(
+    session.state?.status === SessionStatuses.SIGNED_IN ? session.state.user.id : null,
+  )
 
   return (
     <PopupShell

@@ -3,6 +3,9 @@ import { screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
+import { fakeBrowser } from 'wxt/testing/fake-browser'
+import frMessages from '../../../public/_locales/fr/messages.json'
+import { requestAccountLocale } from '@/account/account-messages'
 import {
   requestLogin,
   requestLogout,
@@ -28,6 +31,11 @@ vi.mock('@/product/read-active-tab', () => ({ readActiveTabProduct: vi.fn() }))
 
 vi.mock('@/gifts/gift-messages', () => ({ requestLists: vi.fn() }))
 
+vi.mock('@/account/account-messages', () => ({
+  requestAccountLocale: vi.fn(),
+  requestSaveAccountLocale: vi.fn(),
+}))
+
 const SIGNED_IN: SessionState = { status: SessionStatuses.SIGNED_IN, user: SESSION_USER }
 const SIGNED_OUT: SessionState = { status: SessionStatuses.SIGNED_OUT }
 
@@ -45,6 +53,7 @@ describe('App', () => {
     vi.mocked(requestRegister).mockReset()
     vi.mocked(requestLogout).mockReset()
     vi.mocked(readActiveTabProduct).mockReset().mockResolvedValue(null)
+    vi.mocked(requestAccountLocale).mockReset().mockResolvedValue(null)
     vi.mocked(requestLists)
       .mockReset()
       .mockResolvedValue({
@@ -61,6 +70,26 @@ describe('App', () => {
 
     expect(await screen.findByText('This is not a product page')).toBeInTheDocument()
     expect(requestLogin).toHaveBeenCalledWith({ email: 'jane@example.com', password: 'secret' })
+  })
+
+  it("shows the account's language once signed in", async () => {
+    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
+    vi.mocked(requestAccountLocale).mockResolvedValue('fr')
+    vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((path) => path)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json(frMessages))),
+    )
+    renderWithIntl(<App />)
+
+    expect(await screen.findByText("Ce n'est pas une page produit")).toBeInTheDocument()
+  })
+
+  it('does not read the account when signed out', async () => {
+    renderWithIntl(<App />)
+
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument()
+    expect(requestAccountLocale).not.toHaveBeenCalled()
   })
 
   it('shows field errors on the fields without calling the background', async () => {

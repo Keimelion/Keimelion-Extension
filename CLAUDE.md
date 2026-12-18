@@ -24,6 +24,7 @@ src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
   styles/             # tokens.css + globals.css copied from the web app, bundled fonts
   auth/               # Session: store, refresh, messages between popup and background
   gifts/              # Lists and gifts: popup messages, background handler, last-used list
+  account/            # Account settings: the language, aligned with the account's
   product/            # Product read from the open page: draft schema, injection, readProduct
     readers/          # Extraction strategies: generic (JSON-LD, microdata, meta, heading), registry
   api/                # apiHttpClient: authenticated SDK client for features
