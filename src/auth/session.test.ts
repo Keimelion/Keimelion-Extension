@@ -2,7 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import { SESSION_USER, USER_FIXTURE, errorResponse, jsonResponse, mockFetch } from '@/test/api-mock'
-import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
+import {
+  clearSession,
+  readAccessToken,
+  readExpiredSessionEmail,
+  readSession,
+  saveSession,
+} from './auth-store'
 import { getSessionState, login, logout, register, renewSession } from './session'
 import { SessionStatuses } from './session-state'
 
@@ -11,6 +17,7 @@ const ROTATED_TOKENS = { accessToken: 'access-2', refreshToken: 'refresh-2' }
 const CREDENTIALS = { email: 'jane@example.com', password: 'secret' }
 const SIGNED_IN = { status: SessionStatuses.SIGNED_IN, user: SESSION_USER }
 const SIGNED_OUT = { status: SessionStatuses.SIGNED_OUT }
+const SESSION_EXPIRED = { status: SessionStatuses.SESSION_EXPIRED, email: SESSION_USER.email }
 
 let fetchMock: ReturnType<typeof mockFetch>
 
@@ -123,11 +130,11 @@ describe('getSessionState', () => {
   it.each([
     [ErrorCode.INVALID_REFRESH_TOKEN, HttpStatus.UNAUTHORIZED],
     [ErrorCode.ACCOUNT_BANNED, HttpStatus.FORBIDDEN],
-  ])('clears the session on %s', async (code, status) => {
+  ])('expires the session on %s', async (code, status) => {
     await restartBrowser()
     fetchMock.mockResolvedValueOnce(errorResponse(code, status))
 
-    expect(await getSessionState()).toEqual(SIGNED_OUT)
+    expect(await getSessionState()).toEqual(SESSION_EXPIRED)
     expect(await readSession()).toBeNull()
   })
 
@@ -168,6 +175,33 @@ describe('getSessionState', () => {
     expect((await readSession())?.refreshToken).toBe('refresh-1')
   })
 
+  it('remembers an expired session by its email only, with no new request', async () => {
+    await restartBrowser()
+    fetchMock.mockResolvedValueOnce(
+      errorResponse(ErrorCode.INVALID_REFRESH_TOKEN, HttpStatus.UNAUTHORIZED),
+    )
+
+    expect(await getSessionState()).toEqual(SESSION_EXPIRED)
+    expect(await readSession()).toBeNull()
+    expect(await readAccessToken()).toBeNull()
+    // Asked again, with no request: the expired session is remembered
+    expect(await getSessionState()).toEqual(SESSION_EXPIRED)
+    expect(fetchMock).toHaveBeenCalledOnce()
+  })
+
+  it('forgets the expired session once logged in again', async () => {
+    await restartBrowser()
+    fetchMock
+      .mockResolvedValueOnce(
+        errorResponse(ErrorCode.INVALID_REFRESH_TOKEN, HttpStatus.UNAUTHORIZED),
+      )
+      .mockResolvedValueOnce(jsonResponse({ ...TOKENS, user: USER_FIXTURE }))
+    await getSessionState()
+
+    expect(await login(CREDENTIALS)).toEqual({ isSuccess: true, state: SIGNED_IN })
+    expect(await readExpiredSessionEmail()).toBeNull()
+  })
+
   it('does not restore a session logged out during the refresh', async () => {
     await restartBrowser()
     fetchMock.mockImplementationOnce(async () => {
@@ -205,6 +239,17 @@ describe('logout', () => {
     expect(init?.body).toBe(JSON.stringify({ refreshToken: 'refresh-1' }))
     expect(await readSession()).toBeNull()
     expect(await readAccessToken()).toBeNull()
+  })
+
+  it('forgets an expired session', async () => {
+    await restartBrowser()
+    fetchMock.mockResolvedValueOnce(
+      errorResponse(ErrorCode.INVALID_REFRESH_TOKEN, HttpStatus.UNAUTHORIZED),
+    )
+    await getSessionState()
+
+    expect(await logout()).toEqual(SIGNED_OUT)
+    expect(await getSessionState()).toEqual(SIGNED_OUT)
   })
 
   it('signs out locally when the API cannot be reached', async () => {

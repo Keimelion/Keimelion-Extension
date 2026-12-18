@@ -73,6 +73,17 @@ function ThemePanel(): React.JSX.Element {
                 onLogin={() => Promise.resolve('UNAUTHORIZED')}
                 onShowSignup={doNothing}
                 defaultEmail=""
+                isSessionExpired={false}
+              />
+            </PopupShell>
+          </div>
+          <div className="w-fit shadow-float">
+            <PopupShell headerAction={null}>
+              <LoginForm
+                onLogin={() => Promise.resolve('UNAUTHORIZED')}
+                onShowSignup={doNothing}
+                defaultEmail="jane@example.com"
+                isSessionExpired
               />
             </PopupShell>
           </div>

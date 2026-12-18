@@ -8,7 +8,14 @@ import type { AuthClient } from '@keimelion/sdk/client'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import type { LoginRequestInput, RegisterRequestInput } from '@keimelion/sdk/schemas'
 import { env } from '@/config/env'
-import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
+import {
+  clearSession,
+  expireSession,
+  readAccessToken,
+  readExpiredSessionEmail,
+  readSession,
+  saveSession,
+} from './auth-store'
 import type { StoredSession } from './auth-store'
 import { SessionStatuses } from './session-state'
 import type { AuthResult, SessionState } from './session-state'
@@ -23,7 +30,7 @@ let renewalInFlight: Promise<boolean> | null = null
 
 export async function getSessionState(): Promise<SessionState> {
   const session = await readSession()
-  if (session === null) return { status: SessionStatuses.SIGNED_OUT }
+  if (session === null) return buildSignedOutState()
   if ((await readAccessToken()) !== null) return buildSignedInState(session)
   try {
     await renewSession()
@@ -34,7 +41,7 @@ export async function getSessionState(): Promise<SessionState> {
     return { status: SessionStatuses.UNREACHABLE }
   }
   const renewedSession = await readSession()
-  if (renewedSession === null) return { status: SessionStatuses.SIGNED_OUT }
+  if (renewedSession === null) return buildSignedOutState()
   return buildSignedInState(renewedSession)
 }
 
@@ -73,7 +80,7 @@ export async function logout(): Promise<SessionState> {
 }
 
 // Resolves whether the session is usable again. Throws, keeping the session, when the API refuses
-// it only for now; a definitive refusal clears it and resolves false.
+// it only for now; a definitive refusal clears it, keeping its email, and resolves false.
 export function renewSession(): Promise<boolean> {
   renewalInFlight ??= executeRenewal().finally(() => {
     renewalInFlight = null
@@ -93,7 +100,7 @@ async function executeRenewal(): Promise<boolean> {
   } catch (error: unknown) {
     if (await isSessionReplaced(refreshToken)) return hasAccessToken()
     if (hasErrorCode(error, ErrorCode.EMAIL_NOT_VERIFIED) || isTransientFailure(error)) throw error
-    await clearSession()
+    await expireSession(user.email)
     return false
   }
 }
@@ -123,6 +130,12 @@ function createAuthClientWithToken(accessToken: string | null): AuthClient {
       getToken: () => accessToken,
     }),
   )
+}
+
+async function buildSignedOutState(): Promise<SessionState> {
+  const expiredEmail = await readExpiredSessionEmail()
+  if (expiredEmail === null) return { status: SessionStatuses.SIGNED_OUT }
+  return { status: SessionStatuses.SESSION_EXPIRED, email: expiredEmail }
 }
 
 function buildSignedInState(session: StoredSession): SessionState {

@@ -296,6 +296,15 @@
   "login__too_many_attempts": {
     "message": "Trop de tentatives. Patientez quelques minutes, puis réessayez."
   },
+  "login__session_expired_title": {
+    "message": "Session expirée"
+  },
+  "login__session_expired_subtitle": {
+    "message": "Reconnectez-vous : le cadeau que vous regardiez vous attend."
+  },
+  "login__log_in_again": {
+    "message": "Se reconnecter"
+  },
   "signup__kicker": {
     "message": "c'est parti !"
   },

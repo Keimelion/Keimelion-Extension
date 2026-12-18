@@ -38,6 +38,10 @@ vi.mock('@/account/account-messages', () => ({
 
 const SIGNED_IN: SessionState = { status: SessionStatuses.SIGNED_IN, user: SESSION_USER }
 const SIGNED_OUT: SessionState = { status: SessionStatuses.SIGNED_OUT }
+const SESSION_EXPIRED: SessionState = {
+  status: SessionStatuses.SESSION_EXPIRED,
+  email: SESSION_USER.email,
+}
 
 async function submitCredentials(email: string, password: string): Promise<void> {
   const user = userEvent.setup()
@@ -140,6 +144,44 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument()
+  })
+
+  describe('session expired', () => {
+    it('asks to log in again, with the email filled in and the password focused', async () => {
+      vi.mocked(requestSessionState).mockResolvedValue(SESSION_EXPIRED)
+      renderWithIntl(<App />)
+
+      expect(await screen.findByRole('heading', { name: 'Session expired' })).toBeInTheDocument()
+      expect(screen.getByLabelText('Email')).toHaveValue(SESSION_USER.email)
+      expect(screen.getByLabelText('Password')).toHaveFocus()
+      expect(screen.queryByRole('button', { name: 'Create an account' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Account of/ })).not.toBeInTheDocument()
+    })
+
+    it('logs in again', async () => {
+      vi.mocked(requestSessionState).mockResolvedValue(SESSION_EXPIRED)
+      vi.mocked(requestLogin).mockResolvedValue({ isSuccess: true, state: SIGNED_IN })
+      renderWithIntl(<App />)
+
+      await userEvent.type(await screen.findByLabelText('Password'), 'secret')
+      await userEvent.click(screen.getByRole('button', { name: 'Log in again' }))
+
+      expect(await screen.findByText('This is not a product page')).toBeInTheDocument()
+      expect(requestLogin).toHaveBeenCalledWith({ email: SESSION_USER.email, password: 'secret' })
+    })
+
+    it('shows when the session is lost while the popup is open', async () => {
+      vi.mocked(requestSessionState)
+        .mockResolvedValueOnce(SIGNED_IN)
+        .mockResolvedValueOnce(SESSION_EXPIRED)
+      vi.mocked(requestLists).mockResolvedValue({
+        isSuccess: false,
+        failure: { errorCode: ErrorCode.UNAUTHORIZED, rejectedFields: [], existingItem: null },
+      })
+      renderWithIntl(<App />)
+
+      expect(await screen.findByRole('heading', { name: 'Session expired' })).toBeInTheDocument()
+    })
   })
 
   it('offers a retry when the session cannot be checked', async () => {
