@@ -23,6 +23,7 @@ import type {
   ListOptions,
   OccasionOption,
 } from './gift-results'
+import { toPhotoBlob } from './gift-photo'
 import { readLastUsedListId, saveLastUsedListId } from './last-used-list'
 
 // Background only: these calls carry the access token.
@@ -30,6 +31,8 @@ import { readLastUsedListId, saveLastUsedListId } from './last-used-list'
 const listsClient = createListsClient(apiHttpClient)
 const listItemsClient = createListItemsClient(apiHttpClient)
 const occasionTypesClient = createOccasionTypesClient(apiHttpClient)
+
+const PHOTO_FIELD = 'image'
 
 const CONTRIBUTOR_ROLES: readonly ListUserRole[] = CONTRIBUTOR_ROLE_VALUES
 
@@ -66,9 +69,11 @@ export function createList(input: ListsCreateRequestParsed): Promise<GiftResult<
 export function addGift(
   listId: string,
   product: ListsAddProductRequestParsed,
+  photo: string | null,
 ): Promise<GiftResult<AddedGift>> {
   return toGiftResult(async () => {
-    const { listItem } = await listsClient.addItem(listId, product)
+    const body = photo === null ? product : buildAddProductFormData(product, photo)
+    const { listItem } = await listsClient.addItem(listId, body)
     await saveLastUsedListId(listId)
     return { listItemId: listItem.id }
   })
@@ -89,6 +94,17 @@ export function removeGift(listItemId: string): Promise<GiftResult<null>> {
     await listItemsClient.delete(listItemId)
     return null
   })
+}
+
+// Multipart fields are text: the API reads the others as JSON, as the web app sends them.
+function buildAddProductFormData(product: ListsAddProductRequestParsed, photo: string): FormData {
+  const formData = new FormData()
+  Object.entries(product).forEach(([field, value]) => {
+    if (value === undefined || value === null) return
+    formData.set(field, typeof value === 'string' ? value : JSON.stringify(value))
+  })
+  formData.set(PHOTO_FIELD, toPhotoBlob(photo))
+  return formData
 }
 
 async function fetchAllLists(page = 1): Promise<ListsListEntryParsed[]> {

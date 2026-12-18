@@ -26,6 +26,7 @@ import { GiftPreview } from './gift-preview'
 import {
   NO_GIFT_ERRORS,
   buildGiftRequest,
+  describePhotoFailure,
   describeRejectedFields,
   hasGiftErrors,
   isCompleteProduct,
@@ -125,7 +126,7 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
       return
     }
     startSending()
-    const result = await requestAddGift(list.id, request.product)
+    const result = await requestAddGift(list.id, request.product, values.photo)
     setIsSending(false)
     if (!result.isSuccess) {
       handleFailure(list, result.failure)
@@ -178,6 +179,14 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
       setExistingItem(null)
       setLists((current) => current.filter(({ id }) => id !== list.id))
       setAlert({ lostListTitle: list.title, errorCode })
+      return
+    }
+    const photoError = describePhotoFailure(errorCode)
+    if (photoError !== null) {
+      // The tile, and its message, come back in place of the refused photo
+      setValues((current) => ({ ...current, photo: null }))
+      setErrors({ ...NO_GIFT_ERRORS, photo: photoError })
+      setIsEditing(true)
       return
     }
     const rejected = describeRejectedFields(failure.rejectedFields)
@@ -246,7 +255,14 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
             </Callout>
           )}
           {isEditing ? (
-            <GiftFields values={values} errors={errors} onChange={change} />
+            <GiftFields
+              values={values}
+              errors={errors}
+              onChange={change}
+              onPhotoProblem={(photoError) => {
+                setErrors({ ...NO_GIFT_ERRORS, photo: photoError })
+              }}
+            />
           ) : (
             <GiftPreview
               values={values}

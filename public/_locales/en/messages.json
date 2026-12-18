@@ -370,5 +370,23 @@
   },
   "account__theme": {
     "message": "Theme"
+  },
+  "gift__photo_add": {
+    "message": "Photo"
+  },
+  "gift__photo_add_label": {
+    "message": "Add a photo"
+  },
+  "gift__photo_drop": {
+    "message": "Drop or paste a photo"
+  },
+  "gift__photo_invalid_type": {
+    "message": "Use a JPG, PNG or WebP photo."
+  },
+  "gift__photo_too_large": {
+    "message": "This photo is over 10 MB. Pick a lighter one."
+  },
+  "gift__photo_unreadable": {
+    "message": "This photo can't be read. Try another one."
   }
 }

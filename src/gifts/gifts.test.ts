@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ErrorCode, HttpStatus } from '@keimelion/sdk/enums'
 import type { ListsListEntryInput } from '@keimelion/sdk/schemas'
 import { saveSession } from '@/auth/auth-store'
-import { SESSION_USER, jsonResponse, mockFetch } from '@/test/api-mock'
+import { SESSION_USER, errorResponse, jsonResponse, mockFetch } from '@/test/api-mock'
 import { addGift, createList, getListOptions } from './gifts'
 import { readLastUsedListId, saveLastUsedListId } from './last-used-list'
 
@@ -153,7 +153,7 @@ describe('gifts', () => {
       ),
     )
 
-    const result = await addGift(OWNED_ID, { name: 'A lamp', currency: 'EUR' })
+    const result = await addGift(OWNED_ID, { name: 'A lamp', currency: 'EUR' }, null)
 
     expect(result).toEqual({
       isSuccess: false,
@@ -164,5 +164,31 @@ describe('gifts', () => {
       },
     })
     expect(await readLastUsedListId()).toBeNull()
+  })
+
+  it('sends a photo as a multipart file, the other fields as text', async () => {
+    const fetchMock = mockFetch().mockResolvedValue(
+      errorResponse(ErrorCode.INVALID_IMAGE, HttpStatus.UNPROCESSABLE_ENTITY),
+    )
+
+    const result = await addGift(
+      OWNED_ID,
+      { name: 'A lamp', price: '89.00', currency: 'EUR', quantityDesired: 2 },
+      'data:image/png;base64,AQID',
+    )
+
+    const body = fetchMock.mock.calls[0]?.[1].body
+    if (!(body instanceof FormData)) throw new Error('Expected a multipart body')
+    expect(Object.fromEntries([...body.keys()].map((key) => [key, body.get(key)]))).toMatchObject({
+      name: 'A lamp',
+      price: '89.00',
+      currency: 'EUR',
+      quantityDesired: '2',
+    })
+    const image = body.get('image')
+    if (!(image instanceof Blob)) throw new Error('Expected an image file')
+    expect(image.type).toBe('image/png')
+    expect(image.size).toBe(3)
+    expect(result).toMatchObject({ failure: { errorCode: ErrorCode.INVALID_IMAGE } })
   })
 })
