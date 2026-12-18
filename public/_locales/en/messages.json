@@ -296,6 +296,15 @@
   "login__too_many_attempts": {
     "message": "Too many attempts. Wait a few minutes, then try again."
   },
+  "login__session_expired_title": {
+    "message": "Session expired"
+  },
+  "login__session_expired_subtitle": {
+    "message": "Log in again: the gift you were looking at is waiting for you."
+  },
+  "login__log_in_again": {
+    "message": "Log in again"
+  },
   "signup__kicker": {
     "message": "let's start!"
   },

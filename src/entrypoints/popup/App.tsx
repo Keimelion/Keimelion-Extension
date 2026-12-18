@@ -36,9 +36,10 @@ export function App(): React.JSX.Element {
 }
 
 function readSignedInUser({ state }: Session): SessionUser | null {
-  if (state === null || state.status === SessionStatuses.SIGNED_OUT) return null
-  if (state.status === SessionStatuses.UNREACHABLE) return null
-  return state.user
+  if (state === null) return null
+  if (state.status === SessionStatuses.SIGNED_IN) return state.user
+  if (state.status === SessionStatuses.EMAIL_NOT_VERIFIED) return state.user
+  return null
 }
 
 interface PopupContentProps {
@@ -67,7 +68,9 @@ function PopupContent({ session }: PopupContentProps): React.JSX.Element {
 
   switch (state.status) {
     case SessionStatuses.SIGNED_OUT:
-      return <AuthScreens onLogin={login} onRegister={signUp} />
+      return <AuthScreens onLogin={login} onRegister={signUp} expiredEmail={null} />
+    case SessionStatuses.SESSION_EXPIRED:
+      return <AuthScreens onLogin={login} onRegister={signUp} expiredEmail={state.email} />
     case SessionStatuses.SIGNED_IN:
       return (
         <>
@@ -118,11 +121,13 @@ type AuthScreenKind = (typeof AuthScreenKinds)[keyof typeof AuthScreenKinds]
 interface AuthScreensProps {
   onLogin: (input: { email: string; password: string }) => Promise<string | null>
   onRegister: (input: RegisterRequestInput) => Promise<AuthFailure | null>
+  // The email of the session the API refused for good, null for a plain login
+  expiredEmail: string | null
 }
 
-function AuthScreens({ onLogin, onRegister }: AuthScreensProps): React.JSX.Element {
+function AuthScreens({ onLogin, onRegister, expiredEmail }: AuthScreensProps): React.JSX.Element {
   const [screen, setScreen] = useState<AuthScreenKind>(AuthScreenKinds.LOGIN)
-  const [loginEmail, setLoginEmail] = useState('')
+  const [loginEmail, setLoginEmail] = useState(expiredEmail ?? '')
 
   if (screen === AuthScreenKinds.SIGNUP) {
     return (
@@ -144,6 +149,7 @@ function AuthScreens({ onLogin, onRegister }: AuthScreensProps): React.JSX.Eleme
         setScreen(AuthScreenKinds.SIGNUP)
       }}
       defaultEmail={loginEmail}
+      isSessionExpired={expiredEmail !== null}
     />
   )
 }

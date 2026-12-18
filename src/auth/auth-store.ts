@@ -18,6 +18,10 @@ export type StoredSession = z.output<typeof storedSessionSchema>
 // service worker (stopped after ~30 s idle) but never reaches the disk.
 const sessionItem = storage.defineItem<unknown>('local:session')
 const accessTokenItem = storage.defineItem<string>('session:accessToken')
+// The email of the last session the API refused for good, to offer to log in again. Never a token.
+const expiredSessionEmailItem = storage.defineItem<unknown>('local:expiredSessionEmail')
+
+const expiredSessionEmailSchema = sessionUserSchema.shape.email
 
 export async function readSession(): Promise<StoredSession | null> {
   const parsed = storedSessionSchema.safeParse(await sessionItem.getValue())
@@ -28,15 +32,33 @@ export async function readAccessToken(): Promise<string | null> {
   return accessTokenItem.getValue()
 }
 
+export async function readExpiredSessionEmail(): Promise<string | null> {
+  const parsed = expiredSessionEmailSchema.safeParse(await expiredSessionEmailItem.getValue())
+  return parsed.success ? parsed.data : null
+}
+
 // The refresh token goes first: if the worker dies in between, the next start only has to refresh.
 export async function saveSession(tokens: RefreshResponseParsed, user: SessionUser): Promise<void> {
   const session = storedSessionSchema.parse({ refreshToken: tokens.refreshToken, user })
   await sessionItem.setValue(session)
-  await accessTokenItem.setValue(tokens.accessToken)
+  await Promise.all([
+    accessTokenItem.setValue(tokens.accessToken),
+    expiredSessionEmailItem.removeValue(),
+  ])
 }
 
 export async function clearSession(): Promise<void> {
+  await Promise.all([
+    sessionItem.removeValue(),
+    accessTokenItem.removeValue(),
+    expiredSessionEmailItem.removeValue(),
+  ])
+}
+
+// Clears a session the API refused for good, keeping only its email.
+export async function expireSession(email: string): Promise<void> {
   await Promise.all([sessionItem.removeValue(), accessTokenItem.removeValue()])
+  await expiredSessionEmailItem.setValue(email)
 }
 
 // storage.local is readable by content scripts unless restricted (storage.session already is).
