@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import emptyHtml from './fixtures/empty.html?raw'
+import cdiscountProductHtml from './fixtures/cdiscount-product.html?raw'
 import fnacProductHtml from './fixtures/fnac-product.html?raw'
 import hostileHtml from './fixtures/hostile.html?raw'
 import jsonLdOnlyHtml from './fixtures/json-ld-only.html?raw'
@@ -43,6 +44,21 @@ describe('readProduct', () => {
       price: '49.99',
       currency: 'EUR',
       gtin: '00711719591818',
+      sourceUrl: pageUrl,
+    })
+  })
+
+  it('reads a Cdiscount page, whose JSON-LD type is in lowercase', () => {
+    const pageUrl =
+      'https://www.cdiscount.com/high-tech/casques-baladeur-hifi/casque-tv-cgv-prelude-3-duo-bluetooth-5-3/f-1065420-cgv1701769717882.html'
+
+    expect(readHtml(cdiscountProductHtml, pageUrl)).toEqual({
+      name: 'Casque TV - CGV - Prelude 3 Duo - Bluetooth 5.3 - Circum-aural - Filaire - Noir',
+      imageUrl:
+        'https://www.cdiscount.com/pdt2/8/8/2/1/700x700/cgv1701769717882/rw/casque-tv-cgv-prelude-3-duo-bluetooth-5-3.jpg',
+      price: '99',
+      currency: 'EUR',
+      gtin: '03322102084502',
       sourceUrl: pageUrl,
     })
   })
