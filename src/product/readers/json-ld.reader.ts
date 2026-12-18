@@ -4,7 +4,8 @@ import { GTIN_PROPERTIES, isPresent } from './reader.helpers'
 
 type JsonObject = Record<string, unknown>
 
-const PRODUCT_TYPE = 'Product'
+// Compared without case: some shops write "product" (Cdiscount).
+const PRODUCT_TYPE = 'product'
 const JSON_LD_SELECTOR = 'script[type="application/ld+json"]'
 // Bounds the walk through hostile or huge JSON-LD.
 const MAX_JSON_LD_BLOCKS = 20
@@ -53,8 +54,8 @@ function findJsonLdProduct(value: unknown, depth: number): JsonObject | null {
 }
 
 function hasProductType(type: unknown): boolean {
-  if (Array.isArray(type)) return type.includes(PRODUCT_TYPE)
-  return type === PRODUCT_TYPE
+  if (Array.isArray(type)) return type.some(hasProductType)
+  return typeof type === 'string' && type.toLowerCase() === PRODUCT_TYPE
 }
 
 function toPageProduct(product: JsonObject): PageProduct {
