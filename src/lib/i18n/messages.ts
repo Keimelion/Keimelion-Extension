@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser'
+import { createExternalStore } from '@/lib/external-store'
 import type enMessages from '../../../public/_locales/en/messages.json'
 
 // Message ids follow Keimelion-Web (`common.stepper.increase`). browser.i18n keys only allow
@@ -11,6 +12,11 @@ type KeyToId<Key extends string> = Key extends `${infer Head}${typeof KEY_SEPARA
   : Key
 
 type MessageKey = keyof typeof enMessages
+
+export type LocaleMessages = Readonly<Record<MessageKey, { message: string }>>
+
+// null: the messages of the browser's language, through browser.i18n (see locale.ts).
+export const chosenMessages = createExternalStore<LocaleMessages | null>(null)
 
 export type MessageId = KeyToId<MessageKey>
 
@@ -32,6 +38,11 @@ export function formatMessage(message: string, values: MessageValues | undefined
   })
 }
 
+export function readMessage(id: MessageId): string {
+  const key = toMessageKey(id)
+  return chosenMessages.get()?.[key].message ?? browser.i18n.getMessage(key)
+}
+
 export function translate(id: MessageId, values?: MessageValues): string {
-  return formatMessage(browser.i18n.getMessage(toMessageKey(id)), values)
+  return formatMessage(readMessage(id), values)
 }

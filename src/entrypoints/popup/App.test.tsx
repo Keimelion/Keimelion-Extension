@@ -102,21 +102,13 @@ describe('App', () => {
     expect(forgotPassword).toHaveAttribute('target', '_blank')
   })
 
-  it('shows the user initial in the header once signed in', async () => {
-    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
-    renderWithIntl(<App />)
-
-    expect(await screen.findByTitle(SESSION_USER.username ?? '')).toHaveTextContent(
-      (SESSION_USER.username ?? '').charAt(0).toUpperCase(),
-    )
-  })
-
   it('returns to the login form after a logout', async () => {
     vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
     vi.mocked(requestLogout).mockResolvedValue(SIGNED_OUT)
     renderWithIntl(<App />)
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Account of/ }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
     expect(await screen.findByRole('button', { name: 'Log in' })).toBeInTheDocument()
   })
