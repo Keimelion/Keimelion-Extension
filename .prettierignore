@@ -1,0 +1,17 @@
+node_modules/
+.output/
+.wxt/
+coverage/
+
+# Local @keimelion/sdk linking (npx yalc link @keimelion/sdk)
+.yalc/
+yalc.lock
+
+# Written by semantic-release and npm in the release commits
+CHANGELOG.md
+package-lock.json
+
+# Byte-for-byte identical across the Keimelion repos (Keimelion-Infra docs/release-process.md)
+.releaserc.json
+
+temp/

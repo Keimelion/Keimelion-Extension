@@ -1,0 +1,401 @@
+{
+  "extension_name": {
+    "message": "Keimêlion"
+  },
+  "extension_description": {
+    "message": "Add any product you find online to your Keimêlion wishlists."
+  },
+  "common__dialog__close": {
+    "message": "Close"
+  },
+  "common__callout__dismiss": {
+    "message": "Dismiss"
+  },
+  "common__password_input__show": {
+    "message": "Show password"
+  },
+  "common__stepper__decrease": {
+    "message": "Decrease"
+  },
+  "common__stepper__increase": {
+    "message": "Increase"
+  },
+  "common__opens_in_new_tab": {
+    "message": "opens in a new tab"
+  },
+  "popup__loading": {
+    "message": "Loading…"
+  },
+  "popup__email_not_verified": {
+    "message": "Verify your email address ({email}) to keep using Keimêlion, then try again."
+  },
+  "popup__retry": {
+    "message": "Try again"
+  },
+  "popup__logout": {
+    "message": "Log out"
+  },
+  "popup__check_inbox_title": {
+    "message": "Check your inbox"
+  },
+  "popup__check_inbox": {
+    "message": "We sent a confirmation link to <strong>{email}</strong>. Open it to activate your account."
+  },
+  "common__locale": {
+    "message": "en"
+  },
+  "gift__reading": {
+    "message": "Unwrapping the page…"
+  },
+  "gift__edit": {
+    "message": "Edit"
+  },
+  "gift__name_label": {
+    "message": "Name"
+  },
+  "gift__name_placeholder": {
+    "message": "The name of the gift"
+  },
+  "gift__name_invalid": {
+    "message": "Give the gift a name"
+  },
+  "gift__price_label": {
+    "message": "Price"
+  },
+  "gift__price_invalid": {
+    "message": "Invalid price"
+  },
+  "gift__currency_label": {
+    "message": "Currency"
+  },
+  "gift__link_label": {
+    "message": "Shop link"
+  },
+  "gift__link_invalid": {
+    "message": "Enter a link starting with https://"
+  },
+  "gift__remove_image": {
+    "message": "Remove the image"
+  },
+  "gift__note_label": {
+    "message": "A note for your guests"
+  },
+  "gift__note_placeholder": {
+    "message": "a note for your guests…"
+  },
+  "gift__note_invalid": {
+    "message": "This note is too long."
+  },
+  "gift__quantity_label": {
+    "message": "Desired quantity"
+  },
+  "gift__manual_notice": {
+    "message": "We could not read everything on this page: <strong>fill in what is missing</strong>, the name is enough."
+  },
+  "gift__submit": {
+    "message": "Add to {list}"
+  },
+  "gift__submitting": {
+    "message": "Adding…"
+  },
+  "gift__list_label": {
+    "message": "In the list"
+  },
+  "gift__list_search": {
+    "message": "Search for a list"
+  },
+  "gift__list_no_match": {
+    "message": "No list matches."
+  },
+  "gift__new_list": {
+    "message": "New list"
+  },
+  "gift__list_count_one": {
+    "message": "{count} gift"
+  },
+  "gift__list_count_other": {
+    "message": "{count} gifts"
+  },
+  "gift__list_no_date": {
+    "message": "no date"
+  },
+  "gift__list_shared": {
+    "message": "shared with you"
+  },
+  "gift__list_last_used": {
+    "message": "last used"
+  },
+  "gift__added_kicker": {
+    "message": "on the list!"
+  },
+  "gift__added_to": {
+    "message": "added to <strong>{list}</strong>"
+  },
+  "gift__quantity_raised": {
+    "message": "now {quantity} wanted in <strong>{list}</strong>"
+  },
+  "gift__undo": {
+    "message": "Undo"
+  },
+  "gift__undoing": {
+    "message": "Undoing…"
+  },
+  "gift__undo_failed": {
+    "message": "It could not be undone. Try again, or open the list."
+  },
+  "gift__open_list": {
+    "message": "Open the list"
+  },
+  "gift__add_to_another": {
+    "message": "Add to another list"
+  },
+  "gift__already_in_list": {
+    "message": "<strong>Already in {list}.</strong> Adding it again raises the desired quantity."
+  },
+  "gift__already_at_max": {
+    "message": "<strong>Already in {list}</strong>, with the highest quantity allowed."
+  },
+  "gift__raise_quantity": {
+    "message": "Raise the quantity to {quantity}"
+  },
+  "gift__choose_another": {
+    "message": "Choose another list"
+  },
+  "gift__see_in_list": {
+    "message": "See it in the list"
+  },
+  "gift__not_product_kicker": {
+    "message": "nothing to wrap here"
+  },
+  "gift__not_product_title": {
+    "message": "This is not a product page"
+  },
+  "gift__not_product_hint": {
+    "message": "Open the page of an article in a shop, then click the bow again."
+  },
+  "gift__add_by_hand": {
+    "message": "Add by hand"
+  },
+  "gift__open_my_lists": {
+    "message": "Open my lists"
+  },
+  "gift__no_list_kicker": {
+    "message": "no list yet?"
+  },
+  "gift__no_list_hint": {
+    "message": "Create one here, without leaving the shop."
+  },
+  "gift__create_first_list": {
+    "message": "Create my first list"
+  },
+  "gift__not_editable_title": {
+    "message": "You can no longer edit “{list}”."
+  },
+  "gift__not_editable": {
+    "message": "It may have been deleted, or your access removed. Choose another list."
+  },
+  "gift__offline_title": {
+    "message": "No connection."
+  },
+  "gift__offline": {
+    "message": "Your edits are kept: try again once the network is back."
+  },
+  "gift__rate_limited": {
+    "message": "Too many additions in a row. Wait a minute, then try again."
+  },
+  "new_list__back": {
+    "message": "Back to the gift"
+  },
+  "new_list__hint": {
+    "message": "Created as private; you can complete and share it from Keimêlion."
+  },
+  "new_list__name_label": {
+    "message": "List name"
+  },
+  "new_list__name_invalid": {
+    "message": "Give the list a name"
+  },
+  "new_list__occasion_label": {
+    "message": "Occasion"
+  },
+  "new_list__occasion_invalid": {
+    "message": "This occasion is no longer available, pick another one"
+  },
+  "new_list__date_label": {
+    "message": "Date · optional"
+  },
+  "new_list__date_invalid": {
+    "message": "Enter a full date between 2000 and 2100"
+  },
+  "new_list__submit": {
+    "message": "Create the list"
+  },
+  "new_list__submit_with_gift": {
+    "message": "Create and add the gift"
+  },
+  "new_list__submitting": {
+    "message": "Creating…"
+  },
+  "occasion__wedding": {
+    "message": "Wedding"
+  },
+  "occasion__birth": {
+    "message": "Birth"
+  },
+  "occasion__first_home": {
+    "message": "First home"
+  },
+  "occasion__birthday": {
+    "message": "Birthday"
+  },
+  "occasion__other": {
+    "message": "Other"
+  },
+  "login__kicker": {
+    "message": "one click, and it's on the list"
+  },
+  "login__title": {
+    "message": "Log in"
+  },
+  "login__subtitle": {
+    "message": "Just once: the extension stays signed in to your Keimêlion account."
+  },
+  "login__email_label": {
+    "message": "Email"
+  },
+  "login__email_invalid": {
+    "message": "Enter a valid email address."
+  },
+  "login__password_label": {
+    "message": "Password"
+  },
+  "login__password_required": {
+    "message": "Enter your password."
+  },
+  "login__forgot_password": {
+    "message": "Forgot password?"
+  },
+  "login__submit": {
+    "message": "Log in"
+  },
+  "login__no_account": {
+    "message": "No account yet?"
+  },
+  "login__create_account": {
+    "message": "Create an account"
+  },
+  "login__wrong_credentials": {
+    "message": "Wrong email or password."
+  },
+  "login__email_not_verified": {
+    "message": "Verify your email address first: open the link we sent you, then log in."
+  },
+  "login__account_banned": {
+    "message": "This account has been suspended."
+  },
+  "login__too_many_attempts": {
+    "message": "Too many attempts. Wait a few minutes, then try again."
+  },
+  "login__session_expired_title": {
+    "message": "Session expired"
+  },
+  "login__session_expired_subtitle": {
+    "message": "Log in again: the gift you were looking at is waiting for you."
+  },
+  "login__log_in_again": {
+    "message": "Log in again"
+  },
+  "signup__kicker": {
+    "message": "let's start!"
+  },
+  "signup__title": {
+    "message": "Create your account"
+  },
+  "signup__username_label": {
+    "message": "Username"
+  },
+  "signup__username_optional": {
+    "message": "optional"
+  },
+  "signup__username_invalid": {
+    "message": "Letters, numbers, - and _ only, no spaces."
+  },
+  "signup__username_too_long": {
+    "message": "{max} characters at most."
+  },
+  "signup__username_taken": {
+    "message": "This username is already taken. Try another one."
+  },
+  "signup__password_hint": {
+    "message": "At least {min} characters. A short sentence works great."
+  },
+  "signup__password_too_short": {
+    "message": "At least {min} characters. Add a few more."
+  },
+  "signup__password_too_long": {
+    "message": "{max} characters at most. Try a shorter one."
+  },
+  "signup__terms": {
+    "message": "You accept the <terms>Terms of use</terms> and the <privacy>Privacy policy</privacy>."
+  },
+  "signup__submit": {
+    "message": "Create my account"
+  },
+  "signup__have_account": {
+    "message": "Already have an account?"
+  },
+  "signup__log_in": {
+    "message": "Log in"
+  },
+  "signup__email_taken": {
+    "message": "An account already exists with this email."
+  },
+  "signup__log_in_instead": {
+    "message": "Log in instead"
+  },
+  "error__unreachable": {
+    "message": "We can't reach Keimêlion right now. Check your connection and try again."
+  },
+  "error__unexpected": {
+    "message": "Something went wrong on our side. Please try again."
+  },
+  "common__theme_picker__light": {
+    "message": "Light"
+  },
+  "common__theme_picker__dark": {
+    "message": "Dark"
+  },
+  "common__theme_picker__system": {
+    "message": "System"
+  },
+  "account__menu": {
+    "message": "Account of {name}"
+  },
+  "account__open_web_app": {
+    "message": "Open Keimêlion"
+  },
+  "account__language": {
+    "message": "Language"
+  },
+  "account__theme": {
+    "message": "Theme"
+  },
+  "gift__photo_add": {
+    "message": "Photo"
+  },
+  "gift__photo_add_label": {
+    "message": "Add a photo"
+  },
+  "gift__photo_drop": {
+    "message": "Drop or paste a photo"
+  },
+  "gift__photo_invalid_type": {
+    "message": "Use a JPG, PNG or WebP photo."
+  },
+  "gift__photo_too_large": {
+    "message": "This photo is over 10 MB. Pick a lighter one."
+  },
+  "gift__photo_unreadable": {
+    "message": "This photo can't be read. Try another one."
+  }
+}

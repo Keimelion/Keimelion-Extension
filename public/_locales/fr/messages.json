@@ -1,0 +1,401 @@
+{
+  "extension_name": {
+    "message": "Keimêlion"
+  },
+  "extension_description": {
+    "message": "Ajoutez les produits trouvés en ligne à vos listes de souhaits Keimêlion."
+  },
+  "common__dialog__close": {
+    "message": "Fermer"
+  },
+  "common__callout__dismiss": {
+    "message": "Masquer"
+  },
+  "common__password_input__show": {
+    "message": "Afficher le mot de passe"
+  },
+  "common__stepper__decrease": {
+    "message": "Diminuer"
+  },
+  "common__stepper__increase": {
+    "message": "Augmenter"
+  },
+  "common__opens_in_new_tab": {
+    "message": "s'ouvre dans un nouvel onglet"
+  },
+  "popup__loading": {
+    "message": "Chargement…"
+  },
+  "popup__email_not_verified": {
+    "message": "Vérifiez votre adresse e-mail ({email}) pour continuer à utiliser Keimêlion, puis réessayez."
+  },
+  "popup__retry": {
+    "message": "Réessayer"
+  },
+  "popup__logout": {
+    "message": "Se déconnecter"
+  },
+  "popup__check_inbox_title": {
+    "message": "Consultez votre boîte mail"
+  },
+  "popup__check_inbox": {
+    "message": "Nous avons envoyé un lien de confirmation à <strong>{email}</strong>. Ouvrez-le pour activer votre compte."
+  },
+  "common__locale": {
+    "message": "fr"
+  },
+  "gift__reading": {
+    "message": "on déballe la page…"
+  },
+  "gift__edit": {
+    "message": "Modifier"
+  },
+  "gift__name_label": {
+    "message": "Nom"
+  },
+  "gift__name_placeholder": {
+    "message": "Le nom du cadeau"
+  },
+  "gift__name_invalid": {
+    "message": "Donnez un nom au cadeau"
+  },
+  "gift__price_label": {
+    "message": "Prix"
+  },
+  "gift__price_invalid": {
+    "message": "Prix invalide"
+  },
+  "gift__currency_label": {
+    "message": "Devise"
+  },
+  "gift__link_label": {
+    "message": "Lien de la boutique"
+  },
+  "gift__link_invalid": {
+    "message": "Saisissez un lien qui commence par https://"
+  },
+  "gift__remove_image": {
+    "message": "Retirer l'image"
+  },
+  "gift__note_label": {
+    "message": "Un mot pour vos invités"
+  },
+  "gift__note_placeholder": {
+    "message": "un mot pour vos invités…"
+  },
+  "gift__note_invalid": {
+    "message": "Ce mot est trop long."
+  },
+  "gift__quantity_label": {
+    "message": "Quantité souhaitée"
+  },
+  "gift__manual_notice": {
+    "message": "Nous n'avons pas tout lu sur cette page : <strong>complétez ce qui manque</strong>, le nom suffit."
+  },
+  "gift__submit": {
+    "message": "Ajouter à {list}"
+  },
+  "gift__submitting": {
+    "message": "Ajout en cours…"
+  },
+  "gift__list_label": {
+    "message": "Dans la liste"
+  },
+  "gift__list_search": {
+    "message": "Chercher une liste"
+  },
+  "gift__list_no_match": {
+    "message": "Aucune liste ne correspond."
+  },
+  "gift__new_list": {
+    "message": "Nouvelle liste"
+  },
+  "gift__list_count_one": {
+    "message": "{count} cadeau"
+  },
+  "gift__list_count_other": {
+    "message": "{count} cadeaux"
+  },
+  "gift__list_no_date": {
+    "message": "sans date"
+  },
+  "gift__list_shared": {
+    "message": "partagée avec vous"
+  },
+  "gift__list_last_used": {
+    "message": "dernière utilisée"
+  },
+  "gift__added_kicker": {
+    "message": "dans la liste !"
+  },
+  "gift__added_to": {
+    "message": "ajouté à <strong>{list}</strong>"
+  },
+  "gift__quantity_raised": {
+    "message": "quantité passée à {quantity} dans <strong>{list}</strong>"
+  },
+  "gift__undo": {
+    "message": "Annuler l'ajout"
+  },
+  "gift__undoing": {
+    "message": "Annulation…"
+  },
+  "gift__undo_failed": {
+    "message": "L'annulation n'a pas marché. Réessayez, ou ouvrez la liste."
+  },
+  "gift__open_list": {
+    "message": "Ouvrir la liste"
+  },
+  "gift__add_to_another": {
+    "message": "Ajouter à une autre liste"
+  },
+  "gift__already_in_list": {
+    "message": "<strong>Déjà dans {list}.</strong> L'ajouter encore augmente la quantité souhaitée."
+  },
+  "gift__already_at_max": {
+    "message": "<strong>Déjà dans {list}</strong>, avec la quantité maximale."
+  },
+  "gift__raise_quantity": {
+    "message": "Passer la quantité à {quantity}"
+  },
+  "gift__choose_another": {
+    "message": "Choisir une autre liste"
+  },
+  "gift__see_in_list": {
+    "message": "Voir dans la liste"
+  },
+  "gift__not_product_kicker": {
+    "message": "rien à emballer ici"
+  },
+  "gift__not_product_title": {
+    "message": "Ce n'est pas une page produit"
+  },
+  "gift__not_product_hint": {
+    "message": "Ouvrez la page d'un article dans la boutique, puis cliquez à nouveau sur le nœud."
+  },
+  "gift__add_by_hand": {
+    "message": "Ajouter à la main"
+  },
+  "gift__open_my_lists": {
+    "message": "Ouvrir mes listes"
+  },
+  "gift__no_list_kicker": {
+    "message": "pas encore de liste ?"
+  },
+  "gift__no_list_hint": {
+    "message": "Créez-en une ici, sans quitter la boutique."
+  },
+  "gift__create_first_list": {
+    "message": "Créer ma première liste"
+  },
+  "gift__not_editable_title": {
+    "message": "Vous ne pouvez plus modifier « {list} »."
+  },
+  "gift__not_editable": {
+    "message": "Elle a peut-être été supprimée, ou votre accès retiré. Choisissez une autre liste."
+  },
+  "gift__offline_title": {
+    "message": "Pas de connexion."
+  },
+  "gift__offline": {
+    "message": "Vos modifications sont gardées : réessayez quand le réseau revient."
+  },
+  "gift__rate_limited": {
+    "message": "Trop d'ajouts d'affilée. Patientez une minute, puis réessayez."
+  },
+  "new_list__back": {
+    "message": "Revenir au cadeau"
+  },
+  "new_list__hint": {
+    "message": "Créée en privé ; vous pourrez la compléter et la partager depuis Keimêlion."
+  },
+  "new_list__name_label": {
+    "message": "Nom de la liste"
+  },
+  "new_list__name_invalid": {
+    "message": "Donnez un nom à la liste"
+  },
+  "new_list__occasion_label": {
+    "message": "Occasion"
+  },
+  "new_list__occasion_invalid": {
+    "message": "Cette occasion n'est plus disponible, choisissez-en une autre"
+  },
+  "new_list__date_label": {
+    "message": "Date · facultatif"
+  },
+  "new_list__date_invalid": {
+    "message": "Saisissez une date complète entre 2000 et 2100"
+  },
+  "new_list__submit": {
+    "message": "Créer la liste"
+  },
+  "new_list__submit_with_gift": {
+    "message": "Créer et y ajouter le cadeau"
+  },
+  "new_list__submitting": {
+    "message": "Création…"
+  },
+  "occasion__wedding": {
+    "message": "Mariage"
+  },
+  "occasion__birth": {
+    "message": "Naissance"
+  },
+  "occasion__first_home": {
+    "message": "Premier appart"
+  },
+  "occasion__birthday": {
+    "message": "Anniversaire"
+  },
+  "occasion__other": {
+    "message": "Autre"
+  },
+  "login__kicker": {
+    "message": "un clic, et c'est dans la liste"
+  },
+  "login__title": {
+    "message": "Connectez-vous"
+  },
+  "login__subtitle": {
+    "message": "Une seule fois : l'extension reste connectée à votre compte Keimêlion."
+  },
+  "login__email_label": {
+    "message": "E-mail"
+  },
+  "login__email_invalid": {
+    "message": "Saisissez une adresse e-mail valide."
+  },
+  "login__password_label": {
+    "message": "Mot de passe"
+  },
+  "login__password_required": {
+    "message": "Saisissez votre mot de passe."
+  },
+  "login__forgot_password": {
+    "message": "Mot de passe oublié ?"
+  },
+  "login__submit": {
+    "message": "Se connecter"
+  },
+  "login__no_account": {
+    "message": "Pas encore de compte ?"
+  },
+  "login__create_account": {
+    "message": "Créer un compte"
+  },
+  "login__wrong_credentials": {
+    "message": "E-mail ou mot de passe incorrect."
+  },
+  "login__email_not_verified": {
+    "message": "Vérifiez d'abord votre adresse e-mail : ouvrez le lien que nous vous avons envoyé, puis connectez-vous."
+  },
+  "login__account_banned": {
+    "message": "Ce compte a été suspendu."
+  },
+  "login__too_many_attempts": {
+    "message": "Trop de tentatives. Patientez quelques minutes, puis réessayez."
+  },
+  "login__session_expired_title": {
+    "message": "Session expirée"
+  },
+  "login__session_expired_subtitle": {
+    "message": "Reconnectez-vous : le cadeau que vous regardiez vous attend."
+  },
+  "login__log_in_again": {
+    "message": "Se reconnecter"
+  },
+  "signup__kicker": {
+    "message": "c'est parti !"
+  },
+  "signup__title": {
+    "message": "Créez votre compte"
+  },
+  "signup__username_label": {
+    "message": "Nom d'utilisateur"
+  },
+  "signup__username_optional": {
+    "message": "facultatif"
+  },
+  "signup__username_invalid": {
+    "message": "Lettres, chiffres, - et _ uniquement, sans espace."
+  },
+  "signup__username_too_long": {
+    "message": "{max} caractères maximum."
+  },
+  "signup__username_taken": {
+    "message": "Ce nom d'utilisateur est déjà pris. Essayez-en un autre."
+  },
+  "signup__password_hint": {
+    "message": "Au moins {min} caractères. Une petite phrase, c'est parfait."
+  },
+  "signup__password_too_short": {
+    "message": "Au moins {min} caractères. Encore un petit effort."
+  },
+  "signup__password_too_long": {
+    "message": "{max} caractères maximum. Essayez plus court."
+  },
+  "signup__terms": {
+    "message": "Vous acceptez nos <terms>CGU</terms> et notre <privacy>politique de confidentialité</privacy>."
+  },
+  "signup__submit": {
+    "message": "Créer mon compte"
+  },
+  "signup__have_account": {
+    "message": "Déjà un compte ?"
+  },
+  "signup__log_in": {
+    "message": "Se connecter"
+  },
+  "signup__email_taken": {
+    "message": "Un compte existe déjà avec cette adresse."
+  },
+  "signup__log_in_instead": {
+    "message": "Se connecter plutôt"
+  },
+  "error__unreachable": {
+    "message": "Impossible de joindre Keimêlion pour le moment. Vérifiez votre connexion et réessayez."
+  },
+  "error__unexpected": {
+    "message": "Un souci de notre côté. Réessayez."
+  },
+  "common__theme_picker__light": {
+    "message": "Clair"
+  },
+  "common__theme_picker__dark": {
+    "message": "Sombre"
+  },
+  "common__theme_picker__system": {
+    "message": "Système"
+  },
+  "account__menu": {
+    "message": "Compte de {name}"
+  },
+  "account__open_web_app": {
+    "message": "Ouvrir Keimêlion"
+  },
+  "account__language": {
+    "message": "Langue"
+  },
+  "account__theme": {
+    "message": "Thème"
+  },
+  "gift__photo_add": {
+    "message": "Photo"
+  },
+  "gift__photo_add_label": {
+    "message": "Ajouter une photo"
+  },
+  "gift__photo_drop": {
+    "message": "Déposez ou collez une photo"
+  },
+  "gift__photo_invalid_type": {
+    "message": "Choisissez une photo JPG, PNG ou WebP."
+  },
+  "gift__photo_too_large": {
+    "message": "Cette photo dépasse 10 Mo. Choisissez-en une plus légère."
+  },
+  "gift__photo_unreadable": {
+    "message": "Cette photo est illisible. Essayez-en une autre."
+  }
+}
