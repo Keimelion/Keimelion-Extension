@@ -49,6 +49,18 @@ export function login(input: LoginRequestInput): Promise<AuthResult> {
   return openSession(() => publicAuthClient.login(input))
 }
 
+export async function hasSession(): Promise<boolean> {
+  return (await readSession()) !== null
+}
+
+// The web app's single-use code buys a session of the extension's own, as a login. A session
+// opened meanwhile is kept: the code is then left unspent.
+export async function openSessionFromCode(code: string): Promise<boolean> {
+  if (await hasSession()) return true
+  const result = await openSession(() => publicAuthClient.exchangeExtensionCode({ code }))
+  return result.isSuccess
+}
+
 // The API answers a signup with a session, as a login: the new user is signed in at once.
 export function register(input: RegisterRequestInput): Promise<AuthResult> {
   return openSession(() => publicAuthClient.register(input))

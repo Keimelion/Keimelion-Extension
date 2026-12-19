@@ -54,7 +54,8 @@ public/_locales/      # en and fr messages
 - **Permissions**: adding one triggers a warning for every installed user. Ask before adding any.
   Pages are read with `activeTab` + `scripting` only: nothing is declared in `content_scripts` and
   there is no host permission besides the API, so a script runs on a page only once the user opens
-  the popup on it.
+  the popup on it. `externally_connectable` (Chrome builds) opens the background to the web app's
+  pages only (`WXT_WEB_APP_URL`); the handler also checks the sender's origin.
 - **Page reading**: readers (`src/product/readers/`) are pure, synchronous functions of a
   `Document` (no DOM change, no network, no console), tested on HTML fixtures. `readProduct` runs
   the page's shop reader if any, then the generic ones, and takes each field from the first reader

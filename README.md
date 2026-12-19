@@ -20,7 +20,9 @@ npm run dev
 
 Then open `chrome://extensions`, enable _Developer mode_, click _Load unpacked_ and pick
 `.output/chrome-mv3-dev`. The extension reloads when the code changes (WXT dev server on port
-3100, so it stays clear of the API).
+3100, so it stays clear of the API). Dev builds carry a public `key`, so the unpacked extension
+always gets the id `dhljfjncmajjlagkclnddfdmidcagoab`: set it as `NEXT_PUBLIC_EXTENSION_ID` in
+Keimelion-Web's `.env` to let the web app sign the extension in. Store builds leave the key out.
 
 | Script              | Role                                                |
 | ------------------- | --------------------------------------------------- |
@@ -36,10 +38,10 @@ and dark (the id is on `chrome://extensions`). Builds leave this page out.
 
 ## Environment
 
-| Variable          | Role                                                                     |
-| ----------------- | ------------------------------------------------------------------------ |
-| `WXT_API_URL`     | Keimelion API. Becomes the only host permission of the manifest          |
-| `WXT_WEB_APP_URL` | Keimelion web app, for the sign-up and password reset links of the popup |
+| Variable          | Role                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `WXT_API_URL`     | Keimelion API. Becomes the only host permission of the manifest                          |
+| `WXT_WEB_APP_URL` | Keimelion web app: the popup's links, and the only page allowed to message the extension |
 
 Both are public and inlined at build time. `npm run dev` reads `.env`; `npm run build` reads
 `.env.production` (production URLs). To build against another API, create `.env.production.local`.
@@ -60,6 +62,14 @@ the extension. See `CLAUDE.md` → Design system for how the copies are kept in 
 - **The background owns the session.** The popup sends it messages and never receives a token. The
   API rotates the refresh token on every use, so two contexts refreshing at once would sign the user
   out.
+- **The web app signs the extension in, without sharing its own session.** The manifest's
+  `externally_connectable` lets the web app's pages (Chrome only) message the background, which
+  checks the sender's origin. Once signed in, the web app asks whether the extension needs a
+  session (`keimelion/get-session-status`); if it does, it creates a single-use code
+  (`POST /v1/auth/extension-codes`) and sends it (`keimelion/open-session`). The background trades
+  the code (`POST /v1/auth/extension-codes/exchange`) for a new session, as a popup login. Logging
+  out of one does not log out of the other. On Firefox, or without the web app, the popup login
+  stays.
 - **The access token is not kept in a variable**: the browser stops the service worker after about
   30 seconds idle, and every wake-up would cost a refresh.
 - **A failed refresh does not always end the session.** Offline, rate limited, API down, or email not
