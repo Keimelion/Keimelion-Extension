@@ -6,7 +6,8 @@ setup and how authentication works: read it first.
 ## Language
 
 Everything in this repo is in English: code, comments, tests, commits, PRs. The only French is in
-`public/_locales/fr`. Answer the user in their language.
+`public/_locales/fr` and in `store/listing.fr.md`, the French store listing. Answer the user in
+their language.
 
 ## Layout
 
@@ -31,6 +32,7 @@ src/                  # WXT srcDir: `@/` is src/, as in Keimelion-Web
   config/env.ts       # Validated environment
   test/               # Vitest setup, API mocks, renderWithIntl
 public/_locales/      # en and fr messages
+store/                # Chrome Web Store: listing texts, privacy answers, assets, submission steps
 ```
 
 ## Rules
@@ -92,3 +94,8 @@ repo. The repo stays self-contained: no submodule, no `file:` dependency, no pat
 Branches start from `dev` and PRs target `dev` (squash). Commit and PR titles:
 `<type>: <identifier> <short description> (KEI-N)`. Before a PR: `npm run lint`, `npm run typecheck`,
 `npm test`, `npm run build`.
+
+The store package is built with `npm run zip` from a release tag (the version comes from
+semantic-release): `store/README.md` has the steps. A change visible in the popup may need new
+store screenshots, and a change in what the extension reads, stores or sends needs
+`store/privacy-practices.md` and the web app's privacy policy updated with it.
