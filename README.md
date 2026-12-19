@@ -10,7 +10,7 @@ Firefox builds from the same code but is not released.
 
 ## Getting started
 
-Node 24 (`.nvmrc`) and a Keimelion API on `http://localhost:3000`.
+Node 26 (`.nvmrc`) and a Keimelion API on `http://localhost:3000`.
 
 ```bash
 npm install
