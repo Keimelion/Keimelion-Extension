@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { storage } from 'wxt/utils/storage'
 import frMessages from '../../../public/_locales/fr/messages.json'
 import { serveEnglishMessages } from '@/test/test-utils'
-import { readLocale, restoreLocale } from './locale'
+import { chooseLocale, readLocale, restoreLocale } from './locale'
 import { translate } from './messages'
 
 describe('locale', () => {
@@ -14,6 +14,10 @@ describe('locale', () => {
       'fetch',
       vi.fn(() => Promise.resolve(Response.json(frMessages))),
     )
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'startViewTransition')
   })
 
   it.each([null, 'de'])("follows the browser's language when %s is stored", async (stored) => {
@@ -32,5 +36,22 @@ describe('locale', () => {
 
     expect(readLocale()).toBe('fr')
     expect(translate('popup.logout')).toBe('Se déconnecter')
+  })
+
+  it('cross-fades to a chosen language, but not to the one restored before the first render', async () => {
+    const startViewTransition = vi.fn((update: () => void) => {
+      update()
+    })
+    Object.defineProperty(document, 'startViewTransition', {
+      value: startViewTransition,
+      configurable: true,
+    })
+
+    await chooseLocale('fr')
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(readLocale()).toBe('fr')
+
+    await restoreLocale()
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
   })
 })
