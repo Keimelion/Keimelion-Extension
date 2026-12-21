@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { storage } from 'wxt/utils/storage'
 import { z } from 'zod'
 import { createExternalStore } from '@/lib/external-store'
+import { crossFadePage } from '@/lib/page-fade'
 import { THEME_SETTINGS, ThemeSettings } from './theme-settings'
 import type { ThemeSetting } from './theme-settings'
 
@@ -24,7 +25,9 @@ export async function restoreThemeSetting(): Promise<void> {
 }
 
 export async function chooseThemeSetting(setting: ThemeSetting): Promise<void> {
-  themeSetting.set(setting)
+  crossFadePage(() => {
+    themeSetting.set(setting)
+  })
   await themeItem.setValue(setting)
 }
 

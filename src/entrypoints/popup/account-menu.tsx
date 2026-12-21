@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { LOCALE_NATIVE_NAMES, useLocale } from '@/lib/i18n/locale'
 import { useTranslate } from '@/lib/i18n/use-translate'
+import { isPageFading } from '@/lib/page-fade'
 import { chooseThemeSetting, useThemeSetting } from '@/lib/theme/theme'
 import { THEME_LABEL_IDS, THEME_SETTINGS } from '@/lib/theme/theme-settings'
 import { cn } from '@/lib/utils'
@@ -59,6 +60,10 @@ export function AccountMenu({ user, onLogout }: AccountMenuProps): React.JSX.Ele
         align="end"
         sideOffset={8}
         collisionPadding={12}
+        // A click on the menu during the fade looks like one outside: it must not close it
+        onPointerDownOutside={(event) => {
+          if (isPageFading()) event.preventDefault()
+        }}
         className="w-[260px] rounded-2xl border-rule bg-raised px-2 py-1.5 shadow-float"
       >
         <DropdownMenuLabel className="flex items-center gap-2.5 py-2.5">
@@ -84,7 +89,10 @@ export function AccountMenu({ user, onLogout }: AccountMenuProps): React.JSX.Ele
         <MenuSeparator />
         <DropdownMenuItem
           onSelect={() => void onLogout()}
-          className={cn(ITEM_CLASS_NAME, 'text-muted-foreground')}
+          className={cn(
+            ITEM_CLASS_NAME,
+            'text-muted-foreground focus:bg-danger-soft focus:text-danger',
+          )}
         >
           <LogOutIcon />
           {t('popup.logout')}
