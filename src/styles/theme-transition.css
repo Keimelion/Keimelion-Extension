@@ -1,0 +1,30 @@
+/* Copied from Keimelion-Web src/components/shared/theme-picker/theme-picker.css, keep in sync.
+   The rules marked "Extension only" are the allowed difference. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Extension only: without it, the hidden group animation keeps the page from taking clicks. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root) {
+    animation: none;
+  }
+}
+
+/* Extension only: colours change at once under the fade, or the page background's own transition
+   would lag behind it. The web app gets this from next-themes' disableTransitionOnChange. */
+:root:active-view-transition,
+:root:active-view-transition *,
+:root:active-view-transition *::before,
+:root:active-view-transition *::after {
+  transition: none !important;
+}

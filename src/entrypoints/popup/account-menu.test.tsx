@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { storage } from 'wxt/utils/storage'
@@ -72,6 +72,22 @@ describe('AccountMenu', () => {
     await waitFor(async () => {
       expect(await storage.getItem('local:theme')).toBe('dark')
     })
+  })
+
+  it('stays open on a click during the theme fade, and closes on one outside after it', async () => {
+    await openMenu()
+    const querySelector = vi.spyOn(document, 'querySelector')
+    querySelector.mockReturnValue(document.documentElement)
+
+    fireEvent.pointerDown(document.documentElement)
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+
+    querySelector.mockReturnValue(null)
+    fireEvent.pointerDown(document.documentElement)
+    await waitFor(() => {
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    })
+    querySelector.mockRestore()
   })
 
   it('switches the texts to the chosen language at once, keeps it and saves it in the account', async () => {
