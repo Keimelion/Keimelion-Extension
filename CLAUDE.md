@@ -95,7 +95,7 @@ Branches start from `dev` and PRs target `dev` (squash). Commit and PR titles:
 `<type>: <identifier> <short description> (KEI-N)`. Before a PR: `npm run lint`, `npm run typecheck`,
 `npm test`, `npm run build`.
 
-The store package is built with `npm run zip` from a release tag (the version comes from
-semantic-release): `store/README.md` has the steps. A change visible in the popup may need new
+Each release submits its store package (`publish-store` in `release.yml`), then waits for a manual
+Publish: `store/README.md` has the steps. A change visible in the popup may need new
 store screenshots, and a change in what the extension reads, stores or sends needs
 `store/privacy-practices.md` and the web app's privacy policy updated with it.

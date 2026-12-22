@@ -22,3 +22,53 @@ jobs:
       pull-requests: write
     uses: Keimelion/Keimelion-Infra/.github/workflows/release.yml@v0.6.4
     secrets: inherit
+
+  # Builds the store package from the new tag and submits it for review (Chrome Web Store API v2).
+  # Staged: once approved, the version waits for a manual Publish in the dashboard, so it never goes
+  # live before the API or web app changes it depends on. Credentials: store/README.md.
+  publish-store:
+    name: submit to the Chrome Web Store
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - name: Checkout the release tag
+        uses: actions/checkout@v7
+        with:
+          ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the store package
+        run: npm run zip
+
+      - name: Check the package manifest
+        run: |
+          unzip -p ".output/keimelion-extension-$VERSION-chrome.zip" manifest.json > "$RUNNER_TEMP/manifest.json"
+          jq -e --arg version "$VERSION" '
+            .version == $version
+            and (has("key") | not)
+            and .host_permissions == ["https://api.keimelion.app/*"]
+            and .externally_connectable.matches == ["https://app.keimelion.app/*"]
+          ' "$RUNNER_TEMP/manifest.json"
+
+      - name: Submit for review
+        run: npx wxt submit --chrome-zip ".output/keimelion-extension-$VERSION-chrome.zip"
+        env:
+          CHROME_API_VERSION: v2
+          CHROME_PUBLISH_TYPE: STAGED_PUBLISH
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
