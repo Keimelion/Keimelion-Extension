@@ -21,7 +21,7 @@ describe('auth-store', () => {
   })
 
   it('only keeps the declared user fields', async () => {
-    const userWithExtraFields = { ...SESSION_USER, firstName: 'Jane' }
+    const userWithExtraFields = { ...SESSION_USER, role: 'user' }
     await saveSession(TOKENS, userWithExtraFields)
 
     expect((await readSession())?.user).toEqual(SESSION_USER)
