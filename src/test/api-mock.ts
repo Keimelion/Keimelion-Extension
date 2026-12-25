@@ -10,8 +10,6 @@ export const USER_FIXTURE: UserDetailInput = {
   id: '3f0c1d52-6a53-4c0e-9a0b-0d7c5a1f2b3c',
   email: 'jane@example.com',
   username: 'jane',
-  firstName: null,
-  lastName: null,
   authProvider: 'email',
   role: 'user',
   avatarImageId: null,
