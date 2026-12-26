@@ -1,3 +1,13 @@
+## [1.1.0](https://github.com/Keimelion/Keimelion-Extension/compare/v1.0.0...v1.1.0) (2026-12-26)
+
+### Features
+
+* softer theme and language change, log out in danger colours, undo as a button (KEI-272) ([#18](https://github.com/Keimelion/Keimelion-Extension/issues/18)) ([13937d2](https://github.com/Keimelion/Keimelion-Extension/commit/13937d20dbb65978420a4c445992dedcb8f648ad))
+
+### Bug Fixes
+
+* auth read users without first and last name (KEI-299) ([#31](https://github.com/Keimelion/Keimelion-Extension/issues/31)) ([80fac9c](https://github.com/Keimelion/Keimelion-Extension/commit/80fac9c5bbecc498ba4739620b7b2488de4c3cea))
+
 ## [1.0.0](https://github.com/Keimelion/Keimelion-Extension/compare/v0.0.0...v1.0.0) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
