@@ -60,6 +60,54 @@ shop page ("Atelier Sable", `demo-shop.example`). Retake them when the popup cha
 
 ## Updates
 
-Build the zip from the new release tag, upload it under **Package**, submit. Update the listing
-and the screenshots in the same review when the popup changed. A new permission shows a warning
-to every installed user and disables the extension until they accept it: ask before adding one.
+Every release submits itself. When semantic-release publishes a version on `main`, the
+`publish-store` job of `.github/workflows/release.yml` builds the zip from the new tag, checks its
+manifest and submits it for review through the Chrome Web Store API v2. No new version, no upload.
+
+1. Before the release: a new permission shows a warning to every installed user and disables the
+   extension until they accept it, so ask before adding one.
+2. The API does not cover the listing, the screenshots or the privacy answers. When they change,
+   update them by hand in the dashboard, from this folder.
+3. Once approved, the version is staged: it goes live only with **Publish** in the dashboard. Do it
+   when the API and web app changes it depends on are in production.
+
+If the job fails, fix the cause and use **Re-run failed jobs** on the run: only the submission runs
+again, not the release. A submission can be refused while the previous version is still in review:
+wait for the review, or cancel it in the dashboard, then re-run. To submit by hand, build the
+package as above and upload it under **Package**.
+
+### Credentials
+
+The job signs in as a Google Cloud service account, with four GitHub Actions secrets of this repo:
+
+| Secret                                | Value                                                |
+| ------------------------------------- | ---------------------------------------------------- |
+| `CHROME_EXTENSION_ID`                 | Item id, at the end of the store listing's URL       |
+| `CHROME_PUBLISHER_ID`                 | Dashboard, **Publisher > Settings**                  |
+| `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` | `client_email` of the service account's JSON key     |
+| `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`  | `private_key` of the JSON key, with real line breaks |
+
+First setup:
+
+1. In the [Google Cloud Console](https://console.cloud.google.com), create or pick a project and
+   enable the **Chrome Web Store API**.
+2. Create a [service account](https://console.cloud.google.com/iam-admin/serviceaccounts), without
+   any role.
+3. In the store dashboard, **Account** section, add the service account's email. A publisher accepts
+   only one.
+4. On the service account, **Keys > Add key > Create new key > JSON**, then:
+
+   ```sh
+   gh secret set CHROME_EXTENSION_ID
+   gh secret set CHROME_PUBLISHER_ID
+   jq -r .client_email key.json | gh secret set CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL
+   jq -r .private_key key.json | gh secret set CHROME_SERVICE_ACCOUNT_PRIVATE_KEY
+   ```
+
+   `jq -r` writes the real line breaks the signature needs: pasting the raw JSON value, with its
+   `\n`, fails.
+
+5. Delete `key.json`.
+
+To renew the key: create a new one, set the two `CHROME_SERVICE_ACCOUNT_*` secrets again, then
+delete the old key in the Google Cloud Console. The key has no refresh token to renew.

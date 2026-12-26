@@ -70,14 +70,15 @@ export function GiftAddedScreen({
                 })}
           </p>
         </div>
-        <button
-          type="button"
-          disabled={isUndoing}
+        <Button
+          variant="ghost"
+          size="sm"
+          className="my-2"
+          isLoading={isUndoing}
           onClick={() => void undo()}
-          className="my-2 cursor-pointer rounded-sm text-small font-bold text-muted-foreground underline underline-offset-3 outline-none focus-ring hover:text-ink"
         >
           {isUndoing ? t('gift.undoing') : t('gift.undo')}
-        </button>
+        </Button>
         {hasUndoFailed ? <PopupAlert>{t('gift.undo_failed')}</PopupAlert> : null}
       </PopupBody>
       <PopupFooter>

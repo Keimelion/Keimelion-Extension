@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storage } from 'wxt/utils/storage'
 import { applyTheme, chooseThemeSetting, restoreThemeSetting } from './theme'
 import { ThemeSettings } from './theme-settings'
@@ -22,6 +22,10 @@ function stubColorScheme(isDark: boolean): (isDark: boolean) => void {
 describe('theme', () => {
   beforeEach(async () => {
     await restoreThemeSetting()
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'startViewTransition')
   })
 
   it('follows the system and its changes until stopped', () => {
@@ -54,6 +58,25 @@ describe('theme', () => {
 
     await chooseThemeSetting(ThemeSettings.SYSTEM)
     expect(root).not.toHaveClass('dark')
+    stop()
+  })
+
+  it('cross-fades a chosen theme when the browser supports view transitions', async () => {
+    stubColorScheme(false)
+    const startViewTransition = vi.fn((update: () => void) => {
+      update()
+    })
+    Object.defineProperty(document, 'startViewTransition', {
+      value: startViewTransition,
+      configurable: true,
+    })
+    const root = document.createElement('html')
+    const stop = applyTheme(root)
+
+    await chooseThemeSetting(ThemeSettings.DARK)
+
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(root).toHaveClass('dark')
     stop()
   })
 
