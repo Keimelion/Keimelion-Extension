@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-    "@fontsource-variable/caveat": "^5.3.1",
+    "@fontsource-variable/caveat": "^6.0.0",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/dm-mono": "^5.3.1",
     "@keimelion/sdk": "1.1.0-dev.10",
