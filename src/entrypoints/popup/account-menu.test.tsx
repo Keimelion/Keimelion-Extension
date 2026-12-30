@@ -6,12 +6,12 @@ import { storage } from 'wxt/utils/storage'
 import frMessages from '../../../public/_locales/fr/messages.json'
 import { requestSaveAccountLocale } from '@/account/account-messages'
 import { restoreThemeSetting } from '@/lib/theme/theme'
-import { SESSION_USER } from '@/test/api-mock'
-import { renderWithIntl } from '@/test/test-utils'
+import { AVATAR_URLS, SESSION_USER } from '@/test/api-mock'
+import { renderWithIntl, stubImageLoading } from '@/test/test-utils'
 import { AccountMenu } from './account-menu'
 
 vi.mock('@/account/account-messages', () => ({
-  requestAccountLocale: vi.fn(),
+  requestAccount: vi.fn(),
   requestSaveAccountLocale: vi.fn(),
 }))
 
@@ -43,6 +43,22 @@ describe('AccountMenu', () => {
     const link = within(menu).getByRole('menuitem', { name: /Open Keimêlion/ })
     expect(link).toHaveAttribute('href', 'https://app.test/lists')
     expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('shows the profile picture instead of the initial', () => {
+    stubImageLoading()
+    const user = { ...SESSION_USER, avatar: { urls: AVATAR_URLS } }
+    renderWithIntl(<AccountMenu user={user} onLogout={onLogout} />)
+
+    const button = screen.getByRole('button', { name: /^Account of/ })
+    expect(within(button).getByRole('presentation')).toHaveAttribute('src', AVATAR_URLS.sm)
+    expect(within(button).queryByText('J')).not.toBeInTheDocument()
+  })
+
+  it('shows the initial without a picture, or until it loads', () => {
+    const user = { ...SESSION_USER, avatar: { urls: AVATAR_URLS } }
+    renderWithIntl(<AccountMenu user={user} onLogout={onLogout} />)
+    expect(screen.getByText('J')).toBeInTheDocument()
   })
 
   it('shows the email once for an account without a username', async () => {

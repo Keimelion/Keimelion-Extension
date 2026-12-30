@@ -9,7 +9,14 @@ import {
   readSession,
   saveSession,
 } from './auth-store'
-import { getSessionState, login, logout, register, renewSession } from './session'
+import {
+  getSessionState,
+  login,
+  logout,
+  register,
+  renewSession,
+  updateSessionUser,
+} from './session'
 import { SessionStatuses } from './session-state'
 
 const TOKENS = { accessToken: 'access-1', refreshToken: 'refresh-1' }
@@ -223,6 +230,18 @@ describe('getSessionState', () => {
 
     expect(await renewSession()).toBe(true)
     expect((await readSession())?.refreshToken).toBe('refresh-2')
+  })
+})
+
+describe('updateSessionUser', () => {
+  it('keeps the refresh token of a renewal under way', async () => {
+    await restartBrowser()
+    fetchMock.mockResolvedValueOnce(jsonResponse(ROTATED_TOKENS))
+    const user = { ...SESSION_USER, username: 'janet' }
+
+    await Promise.all([renewSession(), updateSessionUser(user)])
+
+    expect(await readSession()).toEqual({ refreshToken: 'refresh-2', user })
   })
 })
 

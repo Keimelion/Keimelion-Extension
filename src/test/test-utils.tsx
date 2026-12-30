@@ -29,3 +29,13 @@ export function renderWithIntl(
   serveEnglishMessages()
   return render(ui, options)
 }
+
+// jsdom loads no image: the avatar shows its picture only once loaded.
+export function stubImageLoading(): void {
+  class LoadedImage extends EventTarget {
+    complete = true
+    naturalWidth = 1
+    src = ''
+  }
+  vi.stubGlobal('Image', LoadedImage)
+}

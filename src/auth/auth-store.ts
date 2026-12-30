@@ -1,10 +1,16 @@
 import { z } from 'zod'
-import { userDetailSchema } from '@keimelion/sdk/schemas'
+import { imageDetailSchema, userDetailSchema } from '@keimelion/sdk/schemas'
 import type { RefreshResponseParsed } from '@keimelion/sdk/schemas'
 import { browser } from 'wxt/browser'
 import { storage } from 'wxt/utils/storage'
 
-const sessionUserSchema = userDetailSchema.pick({ id: true, email: true, username: true })
+// Only the picture's urls: the dates of the full image do not survive the JSON of the storage. A
+// session stored without a picture, or with one no longer readable, must stay valid: hence catch.
+const sessionAvatarSchema = imageDetailSchema.pick({ urls: true }).nullable().catch(null)
+
+export const sessionUserSchema = userDetailSchema
+  .pick({ id: true, email: true, username: true })
+  .extend({ avatar: sessionAvatarSchema })
 
 const storedSessionSchema = z.object({
   refreshToken: z.string().min(1),
@@ -45,6 +51,13 @@ export async function saveSession(tokens: RefreshResponseParsed, user: SessionUs
     accessTokenItem.setValue(tokens.accessToken),
     expiredSessionEmailItem.removeValue(),
   ])
+}
+
+// Does nothing once the session is gone or belongs to someone else.
+export async function saveSessionUser(user: SessionUser): Promise<void> {
+  const session = await readSession()
+  if (session?.user.id !== user.id) return
+  await sessionItem.setValue(storedSessionSchema.parse({ ...session, user }))
 }
 
 export async function clearSession(): Promise<void> {

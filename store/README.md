@@ -68,8 +68,9 @@ manifest and submits it for review through the Chrome Web Store API v2. No new v
    extension until they accept it, so ask before adding one.
 2. The API does not cover the listing, the screenshots or the privacy answers. When they change,
    update them by hand in the dashboard, from this folder.
-3. Once approved, the version is staged: it goes live only with **Publish** in the dashboard. Do it
-   when the API and web app changes it depends on are in production.
+3. Once approved, the version goes live by itself. Release the API and web app changes it depends on
+   first. Users keep the previous version until then, so an API change that breaks it leaves them
+   without a working extension for the whole review.
 
 If the job fails, fix the cause and use **Re-run failed jobs** on the run: only the submission runs
 again, not the release. A submission can be refused while the previous version is still in review:

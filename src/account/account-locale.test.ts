@@ -4,15 +4,18 @@ import { storage } from 'wxt/utils/storage'
 import enMessages from '../../public/_locales/en/messages.json'
 import frMessages from '../../public/_locales/fr/messages.json'
 import { readLocale } from '@/lib/i18n/locale'
+import { AVATAR_URLS, SESSION_USER } from '@/test/api-mock'
 import { serveEnglishMessages } from '@/test/test-utils'
-import { chooseAccountLocale, syncAccountLocale } from './account-locale'
-import { requestAccountLocale, requestSaveAccountLocale } from './account-messages'
+import { chooseAccountLocale, syncAccount } from './account-locale'
+import { requestAccount, requestSaveAccountLocale } from './account-messages'
+import type { Account } from './account-messages'
 
 vi.mock('./account-messages', () => ({
-  requestAccountLocale: vi.fn(),
+  requestAccount: vi.fn(),
   requestSaveAccountLocale: vi.fn(),
 }))
 
+const ACCOUNT_USER = { ...SESSION_USER, avatar: { urls: AVATAR_URLS } }
 const PENDING_KEY = 'local:accountLocalePending'
 
 describe('account locale', () => {
@@ -25,12 +28,12 @@ describe('account locale', () => {
         Promise.resolve(Response.json(path.includes('/fr/') ? frMessages : enMessages)),
       ),
     )
-    vi.mocked(requestAccountLocale).mockReset().mockResolvedValue('fr')
+    vi.mocked(requestAccount).mockReset().mockResolvedValue({ locale: 'fr', user: ACCOUNT_USER })
     vi.mocked(requestSaveAccountLocale).mockReset().mockResolvedValue(true)
   })
 
   it("takes the account's language and keeps it for the next opening", async () => {
-    await syncAccountLocale()
+    expect(await syncAccount()).toEqual(ACCOUNT_USER)
 
     expect(readLocale()).toBe('fr')
     expect(await storage.getItem('local:locale')).toBe('fr')
@@ -38,9 +41,9 @@ describe('account locale', () => {
   })
 
   it('keeps the language shown when the account cannot be read', async () => {
-    vi.mocked(requestAccountLocale).mockResolvedValue(null)
+    vi.mocked(requestAccount).mockResolvedValue(null)
 
-    await syncAccountLocale()
+    expect(await syncAccount()).toBeNull()
 
     expect(readLocale()).toBe('en')
     expect(fetch).not.toHaveBeenCalled()
@@ -56,31 +59,30 @@ describe('account locale', () => {
 
   it('keeps a language the account did not take, and sends it again at the next opening', async () => {
     vi.mocked(requestSaveAccountLocale).mockResolvedValueOnce(false)
-    vi.mocked(requestAccountLocale).mockResolvedValue('en')
+    vi.mocked(requestAccount).mockResolvedValue({ locale: 'en', user: ACCOUNT_USER })
 
     await chooseAccountLocale('fr')
     expect(readLocale()).toBe('fr')
     expect(await storage.getItem(PENDING_KEY)).toBe(true)
 
-    await syncAccountLocale()
+    expect(await syncAccount()).toEqual(ACCOUNT_USER)
 
     expect(readLocale()).toBe('fr')
     expect(requestSaveAccountLocale).toHaveBeenLastCalledWith('fr')
-    expect(requestAccountLocale).not.toHaveBeenCalled()
     expect(await storage.getItem(PENDING_KEY)).toBeNull()
   })
 
   it("prefers a language chosen while the account's was read", async () => {
-    let answer: (locale: 'fr') => void = () => undefined
-    vi.mocked(requestAccountLocale).mockReturnValue(
+    let answer: (account: Account) => void = () => undefined
+    vi.mocked(requestAccount).mockReturnValue(
       new Promise((resolve) => {
         answer = resolve
       }),
     )
 
-    const sync = syncAccountLocale()
+    const sync = syncAccount()
     await chooseAccountLocale('en')
-    answer('fr')
+    answer({ locale: 'fr', user: ACCOUNT_USER })
     await sync
 
     expect(readLocale()).toBe('en')
