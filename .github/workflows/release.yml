@@ -24,8 +24,8 @@ jobs:
     secrets: inherit
 
   # Builds the store package from the new tag and submits it for review (Chrome Web Store API v2).
-  # Staged: once approved, the version waits for a manual Publish in the dashboard, so it never goes
-  # live before the API or web app changes it depends on. Credentials: store/README.md.
+  # Once approved, the version goes live by itself: release the API and web app changes it depends on
+  # first. Credentials: store/README.md.
   publish-store:
     name: submit to the Chrome Web Store
     needs: release
@@ -67,7 +67,7 @@ jobs:
         run: npx wxt submit --chrome-zip ".output/keimelion-extension-$VERSION-chrome.zip"
         env:
           CHROME_API_VERSION: v2
-          CHROME_PUBLISH_TYPE: STAGED_PUBLISH
+          CHROME_PUBLISH_TYPE: DEFAULT_PUBLISH
           CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
           CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
           CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
