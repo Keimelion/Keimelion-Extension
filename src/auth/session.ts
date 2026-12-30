@@ -15,8 +15,9 @@ import {
   readExpiredSessionEmail,
   readSession,
   saveSession,
+  saveSessionUser,
 } from './auth-store'
-import type { StoredSession } from './auth-store'
+import type { SessionUser, StoredSession } from './auth-store'
 import { SessionStatuses } from './session-state'
 import type { AuthResult, SessionState } from './session-state'
 
@@ -98,6 +99,13 @@ export function renewSession(): Promise<boolean> {
     renewalInFlight = null
   })
   return renewalInFlight
+}
+
+// Keeps the user as the API last returned it. Waits for a renewal under way: writing the session
+// back while it rotates the refresh token would restore the spent one.
+export async function updateSessionUser(user: SessionUser): Promise<void> {
+  await renewalInFlight?.catch(() => false)
+  await saveSessionUser(user)
 }
 
 async function executeRenewal(): Promise<boolean> {

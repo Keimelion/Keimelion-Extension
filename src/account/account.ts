@@ -1,19 +1,22 @@
 import { ApiError, createUsersClient } from '@keimelion/sdk/client'
 import type { Locale } from '@keimelion/sdk/enums'
 import { apiHttpClient } from '@/api/api-http-client'
+import { updateSessionUser } from '@/auth/session'
+import type { Account } from './account-messages'
 
 // Background only: these calls carry the access token.
 
 const usersClient = createUsersClient(apiHttpClient)
 
-// The language of the account, read again each time: the web app may have changed it. null when it
-// could not be read.
-export async function getAccountLocale(): Promise<Locale | null> {
+// The account, read again each time: the web app may have changed it. The session keeps its user, so
+// the next popup opens with it. null when it could not be read.
+export async function getAccount(): Promise<Account | null> {
   try {
     const { user } = await usersClient.getProfile()
-    return user.locale
+    await updateSessionUser(user)
+    return { locale: user.locale, user }
   } catch (error: unknown) {
-    logFailure('Account language not read', error)
+    logFailure('Account not read', error)
     return null
   }
 }

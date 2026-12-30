@@ -5,7 +5,7 @@ import { ClientErrorCode } from '@keimelion/sdk/client'
 import { ErrorCode } from '@keimelion/sdk/enums'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import frMessages from '../../../public/_locales/fr/messages.json'
-import { requestAccountLocale } from '@/account/account-messages'
+import { requestAccount } from '@/account/account-messages'
 import {
   requestLogin,
   requestLogout,
@@ -16,8 +16,8 @@ import { SessionStatuses } from '@/auth/session-state'
 import type { SessionState } from '@/auth/session-state'
 import { requestLists } from '@/gifts/gift-messages'
 import { readActiveTabProduct } from '@/product/read-active-tab'
-import { SESSION_USER } from '@/test/api-mock'
-import { renderWithIntl } from '@/test/test-utils'
+import { AVATAR_URLS, SESSION_USER } from '@/test/api-mock'
+import { renderWithIntl, stubImageLoading } from '@/test/test-utils'
 import { App } from './App'
 
 vi.mock('@/auth/session-messages', () => ({
@@ -32,7 +32,7 @@ vi.mock('@/product/read-active-tab', () => ({ readActiveTabProduct: vi.fn() }))
 vi.mock('@/gifts/gift-messages', () => ({ requestLists: vi.fn() }))
 
 vi.mock('@/account/account-messages', () => ({
-  requestAccountLocale: vi.fn(),
+  requestAccount: vi.fn(),
   requestSaveAccountLocale: vi.fn(),
 }))
 
@@ -57,7 +57,7 @@ describe('App', () => {
     vi.mocked(requestRegister).mockReset()
     vi.mocked(requestLogout).mockReset()
     vi.mocked(readActiveTabProduct).mockReset().mockResolvedValue(null)
-    vi.mocked(requestAccountLocale).mockReset().mockResolvedValue(null)
+    vi.mocked(requestAccount).mockReset().mockResolvedValue(null)
     vi.mocked(requestLists)
       .mockReset()
       .mockResolvedValue({
@@ -78,7 +78,7 @@ describe('App', () => {
 
   it("shows the account's language once signed in", async () => {
     vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
-    vi.mocked(requestAccountLocale).mockResolvedValue('fr')
+    vi.mocked(requestAccount).mockResolvedValue({ locale: 'fr', user: SESSION_USER })
     vi.spyOn(fakeBrowser.runtime, 'getURL').mockImplementation((path) => path)
     vi.stubGlobal(
       'fetch',
@@ -89,11 +89,23 @@ describe('App', () => {
     expect(await screen.findByText("Ce n'est pas une page produit")).toBeInTheDocument()
   })
 
+  it('shows a picture changed since the session was stored', async () => {
+    stubImageLoading()
+    vi.mocked(requestSessionState).mockResolvedValue(SIGNED_IN)
+    vi.mocked(requestAccount).mockResolvedValue({
+      locale: 'en',
+      user: { ...SESSION_USER, avatar: { urls: AVATAR_URLS } },
+    })
+    renderWithIntl(<App />)
+
+    expect(await screen.findByRole('presentation')).toHaveAttribute('src', AVATAR_URLS.sm)
+  })
+
   it('does not read the account when signed out', async () => {
     renderWithIntl(<App />)
 
     expect(await screen.findByLabelText('Email')).toBeInTheDocument()
-    expect(requestAccountLocale).not.toHaveBeenCalled()
+    expect(requestAccount).not.toHaveBeenCalled()
   })
 
   it('shows field errors on the fields without calling the background', async () => {

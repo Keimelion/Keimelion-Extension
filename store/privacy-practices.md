@@ -13,7 +13,8 @@ pick one of their lists, and adds the product to it.
 
 **storage**
 
-Keeps the user's Keimêlion session (so they stay signed in), the last list they added to, and their
+Keeps the user's Keimêlion session (so they stay signed in, with their username, email address and
+the address of their profile picture), the last list they added to, and their
 language and theme choices. Nothing else is stored, and nothing leaves the browser through storage.
 
 **activeTab**
@@ -31,7 +32,8 @@ meta tags, heading) and returns the product; it changes nothing on the page.
 **Host permission: `https://api.keimelion.app/*`**
 
 The Keimêlion API: signing in, listing the user's wishlists, adding the product to one, uploading
-the photo chosen in manual entry. It is the only host the extension talks to.
+the photo chosen in manual entry. It is the only host the extension sends data to; the popup also
+loads the user's profile picture from Keimêlion's image storage.
 
 `externally_connectable` (`https://app.keimelion.app/*`) is not a permission and needs no
 justification. It lets the Keimêlion web app hand the extension a single-use code after the user
@@ -46,8 +48,8 @@ style or font from any host.
 
 Tick:
 
-- **Personally identifiable information**: the user's first name and email address, shown in the
-  popup and used to sign in.
+- **Personally identifiable information**: the user's username, email address and profile
+  picture, shown in the popup; the email address is also used to sign in.
 - **Authentication information**: the password, sent to the Keimêlion API at sign-in and never
   stored; the session tokens that keep the user signed in.
 - **Website content**: the name, price, currency, image, link and barcode (GTIN) of the product on
