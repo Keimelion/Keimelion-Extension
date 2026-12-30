@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { browser } from 'wxt/browser'
-import { SESSION_USER } from '@/test/api-mock'
-import { clearSession, readAccessToken, readSession, saveSession } from './auth-store'
+import { AVATAR_URLS, SESSION_USER } from '@/test/api-mock'
+import {
+  clearSession,
+  readAccessToken,
+  readSession,
+  saveSession,
+  saveSessionUser,
+} from './auth-store'
 
 const TOKENS = { accessToken: 'access-1', refreshToken: 'refresh-1' }
 
@@ -31,6 +37,28 @@ describe('auth-store', () => {
     await browser.storage.local.set({ session: { refreshToken: '' } })
 
     expect(await readSession()).toBeNull()
+  })
+
+  it('keeps a session stored before the picture was', async () => {
+    const { id, email, username } = SESSION_USER
+    await browser.storage.local.set({
+      session: { refreshToken: 'refresh-1', user: { id, email, username } },
+    })
+
+    expect(await readSession()).toEqual({ refreshToken: 'refresh-1', user: SESSION_USER })
+  })
+
+  it('updates the user of the session, never of another one', async () => {
+    const user = { ...SESSION_USER, avatar: { urls: AVATAR_URLS } }
+    await saveSessionUser(user)
+    expect(await readSession()).toBeNull()
+
+    await saveSession(TOKENS, SESSION_USER)
+    await saveSessionUser({ ...user, id: '9d2e8f10-3b4c-4d5e-8f60-718293a4b5c6' })
+    expect((await readSession())?.user).toEqual(SESSION_USER)
+
+    await saveSessionUser(user)
+    expect(await readSession()).toEqual({ refreshToken: 'refresh-1', user })
   })
 
   it('clears both storages', async () => {

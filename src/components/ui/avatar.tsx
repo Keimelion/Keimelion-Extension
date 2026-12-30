@@ -27,7 +27,10 @@ const AvatarImage = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AvatarPrimitive.Image
     ref={ref}
-    className={cn('aspect-square h-full w-full', className)}
+    className={cn(
+      'absolute inset-0 size-full bg-photo-surface object-cover brightness-(--photo-brightness)',
+      className,
+    )}
     {...props}
   />
 ))

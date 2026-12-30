@@ -31,6 +31,25 @@ export const SESSION_USER = {
   id: USER_FIXTURE.id,
   email: USER_FIXTURE.email,
   username: USER_FIXTURE.username,
+  avatar: null,
+}
+
+export const AVATAR_URLS = {
+  sm: 'https://images.test/avatar-sm.webp',
+  md: 'https://images.test/avatar-md.webp',
+  lg: 'https://images.test/avatar-lg.webp',
+}
+
+// As the API returns it
+export const AVATAR_FIXTURE = {
+  id: '7b1f4c3a-2d5e-4f60-8a71-9c0b1d2e3f4a',
+  hash: 'hash',
+  mime: 'image/webp',
+  sizeBytes: 1024,
+  width: 256,
+  height: 256,
+  createdAt: '2026-12-01T00:00:00.000Z',
+  urls: AVATAR_URLS,
 }
 
 // The real SDK client runs in the tests: only the network is replaced.

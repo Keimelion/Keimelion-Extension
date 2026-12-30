@@ -12,6 +12,7 @@ import {
   LogOutIcon,
 } from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
+import { AvatarPhoto } from '@/components/shared/avatar-photo'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -47,13 +48,14 @@ interface AccountMenuProps {
 export function AccountMenu({ user, onLogout }: AccountMenuProps): React.JSX.Element {
   const t = useTranslate()
   const name = user.username ?? user.email
+  const photoUrl = user.avatar?.urls.sm ?? null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t('account.menu', { name })}
         className="flex cursor-pointer items-center gap-2 rounded-pill outline-none focus-ring"
       >
-        <UserAvatar name={name} className="size-7 text-xs" />
+        <UserAvatar name={name} photoUrl={photoUrl} className="size-7 text-xs" />
         <ChevronDownIcon className="size-3.5 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -67,7 +69,7 @@ export function AccountMenu({ user, onLogout }: AccountMenuProps): React.JSX.Ele
         className="w-[260px] rounded-2xl border-rule bg-raised px-2 py-1.5 shadow-float"
       >
         <DropdownMenuLabel className="flex items-center gap-2.5 py-2.5">
-          <UserAvatar name={name} className="size-8 text-sm" />
+          <UserAvatar name={name} photoUrl={photoUrl} className="size-8 text-sm" />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-bold">{name}</span>
             {user.username === null ? null : (
@@ -217,12 +219,14 @@ function MenuSeparator(): React.JSX.Element {
 
 interface UserAvatarProps {
   name: string
+  photoUrl: string | null
   className: string
 }
 
-function UserAvatar({ name, className }: UserAvatarProps): React.JSX.Element {
+function UserAvatar({ name, photoUrl, className }: UserAvatarProps): React.JSX.Element {
   return (
     <Avatar className={className}>
+      <AvatarPhoto src={photoUrl} />
       <AvatarFallback className="bg-paper-lilac">{name.charAt(0).toUpperCase()}</AvatarFallback>
     </Avatar>
   )

@@ -1,8 +1,9 @@
 import type { Locale } from '@keimelion/sdk/enums'
 import { storage } from 'wxt/utils/storage'
 import { z } from 'zod'
+import type { SessionUser } from '@/auth/auth-store'
 import { chooseLocale, readLocale } from '@/lib/i18n/locale'
-import { requestAccountLocale, requestSaveAccountLocale } from './account-messages'
+import { requestAccount, requestSaveAccountLocale } from './account-messages'
 
 // Popup only. Signed in, the account's language wins over the extension's: the extension keeps the
 // last one known, so the popup opens in it without waiting for the API.
@@ -20,17 +21,17 @@ export async function chooseAccountLocale(locale: Locale): Promise<void> {
   await sendToAccount(locale)
 }
 
-// Gives the extension the account's language, or the account the one chosen offline. A failure
-// keeps the extension's, silently.
-export async function syncAccountLocale(): Promise<void> {
+// Gives the extension the account's language, or the account the one chosen offline. Resolves the
+// account's user, null when it could not be read. A failure keeps the extension's language, silently.
+export async function syncAccount(): Promise<SessionUser | null> {
   const choiceCountAtStart = choiceCount
-  if (await isPending()) {
-    await sendToAccount(readLocale())
-    return
-  }
-  const accountLocale = await requestAccountLocale()
-  if (accountLocale === null || choiceCount !== choiceCountAtStart) return
-  if (accountLocale !== readLocale()) await chooseLocale(accountLocale)
+  const wasPending = await isPending()
+  if (wasPending) await sendToAccount(readLocale())
+  const account = await requestAccount()
+  if (account === null) return null
+  const isExtensionLocaleNewer = wasPending || choiceCount !== choiceCountAtStart
+  if (!isExtensionLocaleNewer && account.locale !== readLocale()) await chooseLocale(account.locale)
+  return account.user
 }
 
 async function sendToAccount(locale: Locale): Promise<void> {

@@ -1,7 +1,6 @@
-import type { Locale } from '@keimelion/sdk/enums'
-import { getAccountLocale, saveAccountLocale } from './account'
+import { getAccount, saveAccountLocale } from './account'
 import { AccountMessageTypes, accountMessageSchema } from './account-messages'
-import type { AccountMessage } from './account-messages'
+import type { Account, AccountMessage } from './account-messages'
 
 type SendResponse = (response?: unknown) => void
 
@@ -26,10 +25,10 @@ async function reply(message: AccountMessage, sendResponse: SendResponse): Promi
   }
 }
 
-function dispatch(message: AccountMessage): Promise<Locale | boolean | null> {
+function dispatch(message: AccountMessage): Promise<Account | boolean | null> {
   switch (message.type) {
-    case AccountMessageTypes.GET_LOCALE:
-      return getAccountLocale()
+    case AccountMessageTypes.GET_ACCOUNT:
+      return getAccount()
     case AccountMessageTypes.SAVE_LOCALE:
       return saveAccountLocale(message.locale)
   }
