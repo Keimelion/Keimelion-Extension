@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/Keimelion/Keimelion-Extension/compare/v1.1.0...v1.1.1) (2026-12-30)
+
+### Bug Fixes
+
+* account show the profile picture (KEI-317) ([#42](https://github.com/Keimelion/Keimelion-Extension/issues/42)) ([cbcd5cf](https://github.com/Keimelion/Keimelion-Extension/commit/cbcd5cf2e71334fb25a070e837f194504e135365))
+
 ## [1.1.0](https://github.com/Keimelion/Keimelion-Extension/compare/v1.0.0...v1.1.0) (2026-12-26)
 
 ### Features
