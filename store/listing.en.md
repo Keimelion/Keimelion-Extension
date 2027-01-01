@@ -30,7 +30,7 @@ Privacy first: the extension reads a page only when you open it there, never in 
 and never sees your browsing history. It talks to Keimêlion only: no analytics, no tracking, no
 third party.
 
-A Keimêlion account is needed (free): https://app.keimelion.app
+A Keimêlion account is needed (free): https://keimelion.app
 
 ## Category
 
@@ -42,9 +42,9 @@ English
 
 ## URLs
 
-- Homepage: https://app.keimelion.app/extension
+- Homepage: https://keimelion.app/extension
 - Support: mailto:hello@keimelion.app
-- Privacy policy (Privacy practices tab): https://app.keimelion.app/legal#privacy
+- Privacy policy (Privacy practices tab): https://keimelion.app/legal#privacy
 
 ## Assets
 
