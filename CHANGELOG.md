@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/Keimelion/Keimelion-Extension/compare/v1.1.1...v1.1.2) (2027-01-01)
+
+### Bug Fixes
+
+* popup links, externally_connectable move to keimelion.app (KEI-320) ([#44](https://github.com/Keimelion/Keimelion-Extension/issues/44)) ([899244f](https://github.com/Keimelion/Keimelion-Extension/commit/899244f066435e7fad2df7535dd33685e5c2151a))
+
 ## [1.1.1](https://github.com/Keimelion/Keimelion-Extension/compare/v1.1.0...v1.1.1) (2026-12-30)
 
 ### Bug Fixes
