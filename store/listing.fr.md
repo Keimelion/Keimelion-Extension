@@ -31,7 +31,7 @@ Votre vie privée d'abord : l'extension ne lit une page que lorsque vous l'ouvre
 arrière-plan, et ne voit jamais votre historique de navigation. Elle ne communique qu'avec
 Keimêlion : pas de mesure d'audience, pas de pistage, aucun tiers.
 
-Un compte Keimêlion est nécessaire (gratuit) : https://app.keimelion.app
+Un compte Keimêlion est nécessaire (gratuit) : https://keimelion.app
 
 ## Category
 

@@ -28,7 +28,7 @@ before uploading it (`unzip -p .output/*-chrome.zip manifest.json`):
 
 - no `key` (the dev key exists only outside production builds);
 - `host_permissions` is `https://api.keimelion.app/*` only;
-- `externally_connectable.matches` is `https://app.keimelion.app/*` only;
+- `externally_connectable.matches` is `https://keimelion.app/*` only;
 - `version` is the release tag's.
 
 ## Assets

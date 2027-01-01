@@ -60,7 +60,7 @@ jobs:
             .version == $version
             and (has("key") | not)
             and .host_permissions == ["https://api.keimelion.app/*"]
-            and .externally_connectable.matches == ["https://app.keimelion.app/*"]
+            and .externally_connectable.matches == ["https://keimelion.app/*"]
           ' "$RUNNER_TEMP/manifest.json"
 
       - name: Submit for review

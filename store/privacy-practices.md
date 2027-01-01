@@ -35,7 +35,7 @@ The Keimêlion API: signing in, listing the user's wishlists, adding the product
 the photo chosen in manual entry. It is the only host the extension sends data to; the popup also
 loads the user's profile picture from Keimêlion's image storage.
 
-`externally_connectable` (`https://app.keimelion.app/*`) is not a permission and needs no
+`externally_connectable` (`https://keimelion.app/*`) is not a permission and needs no
 justification. It lets the Keimêlion web app hand the extension a single-use code after the user
 signs in there, so they do not have to sign in twice.
 
@@ -67,4 +67,4 @@ Certify all three:
 
 ## Privacy policy
 
-https://app.keimelion.app/legal#privacy
+https://keimelion.app/legal#privacy
