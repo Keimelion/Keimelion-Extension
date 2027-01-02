@@ -1,0 +1,73 @@
+/* The movement of Keimelion-Web's Confetti (src/components/shared/confetti/confetti.tsx), which the
+   web app plays with motion: keep the values in sync. The sway has its own element because it does
+   not share the easing of the fall. Without animation, the pieces stay invisible. */
+@media (prefers-reduced-motion: no-preference) {
+  .confetti-sway {
+    animation: confetti-sway var(--confetti-duration) ease-in-out var(--confetti-delay) both;
+  }
+
+  .confetti-piece {
+    animation:
+      confetti-fall var(--confetti-duration) cubic-bezier(0.3, 0.6, 0.5, 1) var(--confetti-delay)
+        both,
+      confetti-flip var(--confetti-duration) ease-in-out var(--confetti-delay) both,
+      confetti-fade var(--confetti-duration) ease-in-out var(--confetti-delay) both;
+  }
+}
+
+@keyframes confetti-sway {
+  0% {
+    translate: 0;
+  }
+  20% {
+    translate: var(--confetti-sway);
+  }
+  40% {
+    translate: calc(var(--confetti-sway) * -0.7);
+  }
+  60% {
+    translate: calc(var(--confetti-sway) * 0.8);
+  }
+  80% {
+    translate: calc(var(--confetti-sway) * -0.4);
+  }
+  100% {
+    translate: calc(var(--confetti-sway) * 0.2);
+  }
+}
+
+@keyframes confetti-fall {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  to {
+    translate: 0 var(--confetti-fall);
+    rotate: var(--confetti-spin);
+  }
+}
+
+@keyframes confetti-flip {
+  0%,
+  33.33%,
+  66.67%,
+  100% {
+    scale: 1 1;
+  }
+  16.67%,
+  50%,
+  83.33% {
+    scale: -1 1;
+  }
+}
+
+@keyframes confetti-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  70% {
+    opacity: 1;
+  }
+}

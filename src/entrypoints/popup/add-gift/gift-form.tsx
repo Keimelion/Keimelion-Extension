@@ -202,6 +202,8 @@ export function GiftForm({ draft, options, onSessionLost }: GiftFormProps): Reac
     return (
       <GiftAddedScreen
         name={values.name}
+        imageUrl={values.photo ?? values.imageUrl}
+        quantity={savedGift.raisedQuantity?.to ?? values.quantity}
         savedGift={savedGift}
         onUndone={() => {
           setSavedGift(null)

@@ -129,13 +129,22 @@
     "message": "dans la liste !"
   },
   "gift__added_to": {
-    "message": "ajouté à <strong>{list}</strong>"
+    "message": "ajouté à {list}"
+  },
+  "gift__raised_kicker_one": {
+    "message": "un de plus !"
+  },
+  "gift__raised_kicker_other": {
+    "message": "{count} de plus !"
   },
   "gift__quantity_raised": {
-    "message": "quantité passée à {quantity} dans <strong>{list}</strong>"
+    "message": "quantité passée à {quantity}<hidden> dans {list}</hidden>"
   },
   "gift__undo": {
     "message": "Annuler l'ajout"
+  },
+  "gift__undo_raise": {
+    "message": "Revenir à {quantity}"
   },
   "gift__undoing": {
     "message": "Annulation…"

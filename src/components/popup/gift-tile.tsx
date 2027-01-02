@@ -1,5 +1,4 @@
 import { BowGlyph } from '@/components/icons'
-import { cn } from '@/lib/utils'
 
 // Static wrapped gift of the login artboard: lilac dotted paper, a ribbon cross and the bow (gift
 // tokens, which stay light in dark mode). The
@@ -12,19 +11,12 @@ const DOTTED_PAPER = {
   ].join(', '),
 }
 
-interface GiftTileProps {
-  className?: string | undefined
-}
-
-export function GiftTile({ className }: GiftTileProps): React.JSX.Element {
+export function GiftTile(): React.JSX.Element {
   return (
     <span
       aria-hidden="true"
       style={DOTTED_PAPER}
-      className={cn(
-        'relative block size-16 shrink-0 -rotate-6 overflow-hidden rounded-2xl',
-        className,
-      )}
+      className="relative block size-16 shrink-0 -rotate-6 overflow-hidden rounded-2xl"
     >
       <span className="absolute inset-y-0 left-1/2 w-1.5 -translate-x-1/2 bg-gift-ribbon" />
       <span className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 bg-gift-ribbon" />
