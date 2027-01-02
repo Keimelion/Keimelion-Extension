@@ -1,24 +1,36 @@
 import { useState } from 'react'
 import { ExternalIcon } from '@/components/icons'
-import { GiftTile } from '@/components/popup/gift-tile'
+import { AddedGiftCard } from '@/components/popup/added-gift-card'
+import { GIFT_TIED_S } from '@/components/popup/added-gift-timing'
 import { PopupAlert } from '@/components/popup/popup-alert'
 import { PopupBody, PopupFooter } from '@/components/popup/popup-shell'
+import { Confetti } from '@/components/shared/confetti'
 import { Button } from '@/components/ui/button'
 import { requestRemoveGift, requestSetQuantity } from '@/gifts/gift-messages'
 import type { ListOption } from '@/gifts/gift-results'
+import type { TranslateFn } from '@/lib/i18n/use-translate'
 import { useTranslate } from '@/lib/i18n/use-translate'
 import { useTranslateRich } from '@/lib/i18n/use-translate-rich'
 import { buildListPath, buildWebAppUrl } from '@/lib/web-app'
+
+interface RaisedQuantity {
+  from: number
+  to: number
+}
 
 export interface SavedGift {
   listItemId: string
   list: ListOption
   // Set when the product was already in the list and its quantity was raised instead
-  raisedQuantity: { from: number; to: number } | null
+  raisedQuantity: RaisedQuantity | null
 }
 
 interface GiftAddedScreenProps {
   name: string
+  // The picture of the product, null without one
+  imageUrl: string | null
+  // Copies wanted in the list
+  quantity: number
   savedGift: SavedGift
   onUndone: () => void
   onAddToAnotherList: () => void
@@ -26,6 +38,8 @@ interface GiftAddedScreenProps {
 
 export function GiftAddedScreen({
   name,
+  imageUrl,
+  quantity,
   savedGift,
   onUndone,
   onAddToAnotherList,
@@ -48,38 +62,40 @@ export function GiftAddedScreen({
     setIsUndoing(false)
   }
 
-  const strong = (chunks: React.ReactNode[]): React.ReactNode => (
-    <strong className="text-ink">{chunks}</strong>
-  )
   return (
     <>
-      <PopupBody className="items-center gap-1.5 pt-10 text-center">
-        <GiftTile className="size-26 rounded-[22px]" />
-        <div role="status" className="flex max-w-full flex-col items-center gap-1.5">
-          <p className="mt-2.5 font-hand text-[26px] leading-6 text-hand">
-            {t('gift.added_kicker')}
+      <PopupBody className="relative items-center gap-1 pb-0.5 text-center">
+        <AddedGiftCard list={list} imageUrl={imageUrl} quantity={quantity} />
+        <div role="status" className="flex max-w-full flex-col items-center gap-1 pt-3.5">
+          <p className="font-hand text-[26px] leading-[26px] font-semibold text-hand">
+            {describeAddition(t, raisedQuantity)}
           </p>
-          <h1 className="line-clamp-2 max-w-full text-[22px] leading-[26px] break-words">{name}</h1>
-          <p className="max-w-full text-sm break-words text-muted-foreground">
-            {raisedQuantity === null
-              ? translateRich('gift.added_to', { list: list.title, strong })
-              : translateRich('gift.quantity_raised', {
-                  list: list.title,
-                  quantity: raisedQuantity.to,
-                  strong,
-                })}
-          </p>
+          <h1 className="line-clamp-2 max-w-full text-[22px] leading-[26px] text-balance break-words">
+            {name}
+          </h1>
+          {/* The card, which shows the list's name, is hidden from screen readers */}
+          {raisedQuantity === null ? (
+            <p className="sr-only">{t('gift.added_to', { list: list.title })}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {translateRich('gift.quantity_raised', {
+                list: list.title,
+                quantity: raisedQuantity.to,
+                hidden: (chunks) => <span className="sr-only">{chunks}</span>,
+              })}
+            </p>
+          )}
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="my-2"
-          isLoading={isUndoing}
+        <button
+          type="button"
+          disabled={isUndoing}
           onClick={() => void undo()}
+          className="min-h-9 cursor-pointer rounded-sm px-3 text-small font-bold text-muted-foreground underline underline-offset-3 outline-none focus-ring hover:text-ink disabled:cursor-default disabled:no-underline"
         >
-          {isUndoing ? t('gift.undoing') : t('gift.undo')}
-        </Button>
+          {isUndoing ? t('gift.undoing') : describeUndo(t, raisedQuantity)}
+        </button>
         {hasUndoFailed ? <PopupAlert>{t('gift.undo_failed')}</PopupAlert> : null}
+        <Confetti startDelaySeconds={GIFT_TIED_S} />
       </PopupBody>
       <PopupFooter>
         <Button asChild className="w-full">
@@ -100,6 +116,17 @@ export function GiftAddedScreen({
       </PopupFooter>
     </>
   )
+}
+
+function describeAddition(t: TranslateFn, raisedQuantity: RaisedQuantity | null): string {
+  if (raisedQuantity === null) return t('gift.added_kicker')
+  const count = raisedQuantity.to - raisedQuantity.from
+  return count === 1 ? t('gift.raised_kicker_one') : t('gift.raised_kicker_other', { count })
+}
+
+function describeUndo(t: TranslateFn, raisedQuantity: RaisedQuantity | null): string {
+  if (raisedQuantity === null) return t('gift.undo')
+  return t('gift.undo_raise', { quantity: raisedQuantity.from })
 }
 
 function undoSavedGift({

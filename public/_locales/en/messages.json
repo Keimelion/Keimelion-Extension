@@ -129,13 +129,22 @@
     "message": "on the list!"
   },
   "gift__added_to": {
-    "message": "added to <strong>{list}</strong>"
+    "message": "added to {list}"
+  },
+  "gift__raised_kicker_one": {
+    "message": "one more!"
+  },
+  "gift__raised_kicker_other": {
+    "message": "{count} more!"
   },
   "gift__quantity_raised": {
-    "message": "now {quantity} wanted in <strong>{list}</strong>"
+    "message": "now {quantity} wanted<hidden> in {list}</hidden>"
   },
   "gift__undo": {
     "message": "Undo"
+  },
+  "gift__undo_raise": {
+    "message": "Back to {quantity}"
   },
   "gift__undoing": {
     "message": "Undoing…"

@@ -1,0 +1,66 @@
+/* Plays once when a gift joins a list (added-gift-card.tsx). The elements' own styles are the final
+   state, so reduced motion only has to skip the animations. */
+@media (prefers-reduced-motion: no-preference) {
+  .added-gift-list {
+    animation: added-gift-list 240ms var(--motion-ease-soft-out) both;
+  }
+
+  .added-gift-neighbour {
+    animation: added-gift-neighbour 280ms var(--motion-ease-soft-out) 260ms both;
+  }
+
+  .added-gift-copy {
+    animation: added-gift-copy 720ms var(--motion-ease-standard) calc(var(--copy-position) * 25ms)
+      both;
+  }
+
+  .added-gift-quantity {
+    animation: added-gift-quantity 240ms var(--motion-ease-spring) 760ms both;
+  }
+}
+
+@keyframes added-gift-list {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+}
+
+/* The gifts already in the list start behind the new one and make room for it */
+@keyframes added-gift-neighbour {
+  from {
+    transform: translateX(var(--neighbour-shift));
+  }
+}
+
+/* From the corner, where the product was in the form, over the list, then down into it */
+@keyframes added-gift-copy {
+  0% {
+    transform: translate(-136px, -108px) scale(0.75);
+  }
+  41.67% {
+    transform: translate(calc(var(--copy-position) * 2px), -38px) scale(1.06)
+      rotate(calc(3deg + var(--copy-position) * 0.8deg));
+  }
+  72.22% {
+    transform: translateY(4px) scale(1.05, 0.95);
+    animation-timing-function: var(--motion-ease-spring);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes added-gift-quantity {
+  0% {
+    transform: scale(0) rotate(-25deg);
+    opacity: 0;
+  }
+  16.67% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}

@@ -201,6 +201,47 @@ describe('AddGiftScreen', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeEnabled()
   })
 
+  describe('once added', () => {
+    const PICTURE_URL = 'https://cdn.example.com/lamp.jpg'
+
+    function pictures(): HTMLImageElement[] {
+      return [...document.querySelectorAll('img')]
+    }
+
+    it('shows the picture on the card of the list, and announces the list', async () => {
+      vi.mocked(readActiveTabProduct).mockResolvedValue({ ...LAMP, imageUrl: PICTURE_URL })
+      renderScreen()
+      await clickButton('Add to Léa & Axel')
+
+      expect(await screen.findByRole('status')).toHaveTextContent('added to Léa & Axel')
+      expect(pictures().map(({ src }) => src)).toEqual([PICTURE_URL])
+      expect(screen.getByText('Léa & Axel')).toBeInTheDocument()
+      expect(screen.queryByText('×1')).not.toBeInTheDocument()
+    })
+
+    it('shows one picture per copy', async () => {
+      vi.mocked(readActiveTabProduct).mockResolvedValue({ ...LAMP, imageUrl: PICTURE_URL })
+      renderScreen()
+      await clickButton('Increase')
+      await clickButton('Increase')
+      await clickButton('Add to Léa & Axel')
+
+      expect(await screen.findByText('×3')).toBeInTheDocument()
+      expect(pictures()).toHaveLength(3)
+    })
+
+    it('wraps a gift whose picture cannot be loaded', async () => {
+      vi.mocked(readActiveTabProduct).mockResolvedValue({ ...LAMP, imageUrl: PICTURE_URL })
+      renderScreen()
+      await clickButton('Add to Léa & Axel')
+      await screen.findByText('on the list!')
+      for (const picture of pictures()) fireEvent.error(picture)
+
+      expect(pictures()).toHaveLength(0)
+      expect(document.querySelectorAll('svg > rect.fill-gift-ribbon')).toHaveLength(2)
+    })
+  })
+
   describe('when the product is already in the list', () => {
     beforeEach(() => {
       vi.mocked(requestAddGift).mockResolvedValue(
@@ -220,9 +261,24 @@ describe('AddGiftScreen', () => {
       await clickButton('Raise the quantity to 4')
       expect(requestSetQuantity).toHaveBeenLastCalledWith(LIST_ITEM_ID, 4)
 
-      await clickButton('Undo')
+      expect(await screen.findByRole('status')).toHaveTextContent(
+        'one more!Arc table lampnow 4 wanted in Léa & Axel',
+      )
+      expect(screen.getByText('×4')).toBeInTheDocument()
+
+      await clickButton('Back to 3')
       expect(requestSetQuantity).toHaveBeenLastCalledWith(LIST_ITEM_ID, 3)
       expect(requestRemoveGift).not.toHaveBeenCalled()
+    })
+
+    it('says how many were added when it is more than one', async () => {
+      renderScreen()
+
+      await clickButton('Increase')
+      await clickButton('Add to Léa & Axel')
+      await clickButton('Raise the quantity to 5')
+
+      expect(await screen.findByText('2 more!')).toBeInTheDocument()
     })
 
     it('forgets it once another list is chosen', async () => {

@@ -2,12 +2,15 @@ import { useState } from 'react'
 import * as Icons from '@/components/icons'
 import type { LineIconProps } from '@/components/icons'
 import { COMPACT_FIELD_CLASS_NAME, COMPACT_LABEL_CLASS_NAME } from '@/components/popup/field-sizes'
+import { AddedGiftCard } from '@/components/popup/added-gift-card'
+import { GIFT_TIED_S } from '@/components/popup/added-gift-timing'
 import { GiftTile } from '@/components/popup/gift-tile'
 import { PopupAlert } from '@/components/popup/popup-alert'
 import { PopupShell } from '@/components/popup/popup-shell'
 import { BowLogo, BowLogoTones } from '@/components/shared/bow-logo'
 import { Callout, CalloutTones } from '@/components/shared/callout'
 import { Chip } from '@/components/shared/chip'
+import { Confetti } from '@/components/shared/confetti'
 import { PasswordInput } from '@/components/shared/password-input'
 import { Stepper } from '@/components/shared/stepper'
 import { Tag, TagTones } from '@/components/shared/tag'
@@ -45,6 +48,28 @@ const LINE_ICONS: readonly (readonly [string, React.ComponentType<LineIconProps>
   ['Plus', Icons.PlusIcon],
   ['Search', Icons.SearchIcon],
   ['User', Icons.UserIcon],
+]
+
+const PICTURE_URL = '/icon/128.png'
+
+const ADDED_GIFTS: readonly React.ComponentProps<typeof AddedGiftCard>[] = [
+  {
+    list: { title: 'Mariage de Léa & Axel', occasionSlug: 'wedding' },
+    imageUrl: PICTURE_URL,
+    quantity: 1,
+  },
+  { list: { title: 'Bébé Nour', occasionSlug: 'birth' }, imageUrl: null, quantity: 1 },
+  {
+    list: { title: 'Notre premier appart', occasionSlug: 'first-apartment' },
+    imageUrl: PICTURE_URL,
+    quantity: 2,
+  },
+  { list: { title: 'Les 40 ans de Kim', occasionSlug: 'birthday' }, imageUrl: null, quantity: 3 },
+  {
+    list: { title: 'Une liste au nom bien trop long pour la carte', occasionSlug: null },
+    imageUrl: PICTURE_URL,
+    quantity: 10,
+  },
 ]
 
 export function Gallery(): React.JSX.Element {
@@ -97,6 +122,16 @@ function ThemePanel(): React.JSX.Element {
               />
             </PopupShell>
           </div>
+        </Row>
+      </Section>
+      <Section title="Added gift">
+        <Row>
+          {ADDED_GIFTS.map((addedGift) => (
+            <div key={addedGift.list.title} className="relative w-[368px]">
+              <AddedGiftCard {...addedGift} />
+              <Confetti startDelaySeconds={GIFT_TIED_S} />
+            </div>
+          ))}
         </Row>
       </Section>
       <Section title="Text">
